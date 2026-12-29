@@ -1,7 +1,7 @@
 # QCanAnalyzer V2 详细设计说明
 
 > 更新日期：2026-12-29
-> 版本定位：这是面向下一次 **V2 大功能更新**的设计规格，不是已发布 v1.1.0 的功能说明，也不代表 V2 已完成或承诺发布日期；当前工作区已落地阶段 2/3/4/5、工作区/SessionManager 持久化以及阶段 6 自动化压力/回归（Windows/MinGW 本地通过，Linux/GCC CI 尚待实跑）。
+> 版本定位：本文记录 v2.0.0 的需求、实现与验证状态；不是所有硬件均已验收的承诺。阶段 2/3/4/5、工作区/SessionManager 持久化和阶段 6 自动化压力/回归已完成，Windows/MinGW 本地通过；GitHub tag 工作流要求 Windows/Linux 构建与回归均成功后才创建发布。真机负载及更大 DBC 语料仍待专项验证。
 > 标记约定：**已确认**表示用户已确认方向；**建议默认**表示推荐方案、仍可讨论；**待讨论**表示实现前需要产品决策。
 
 ## 1. 项目定位
@@ -38,7 +38,7 @@ MainWindow
 
 ## 3. V2 已确认需求与落地状态
 
-> 截至 2026-12-29，阶段 2 的共享连接、阶段 3 的多视图/创建流程、阶段 4 的 DBC 生命周期与 raw 四态、阶段 5 的 DBC 实时信号监视/导航、工作区与 SessionManager 持久化已落地；阶段 6 自动化压力/回归已补齐并通过 Windows/MinGW 本地验证，Linux/GCC CI 与真机硬件验证仍待完成。下列条目保留完整需求文本。
+> 截至 2026-12-29，阶段 2 的共享连接、阶段 3 的多视图/创建流程、阶段 4 的 DBC 生命周期与 raw 四态、阶段 5 的 DBC 实时信号监视/导航、工作区与 SessionManager 持久化已落地；阶段 6 自动化压力/回归已补齐并通过 Windows/MinGW 本地验证。每个 release tag 的 Windows/Linux CI 必须通过后才会创建发布；真机硬件验证仍待完成。下列条目保留完整需求文本与验收边界。
 
 ### 3.1 DBC：导入解析，不内置编辑器
 
@@ -49,7 +49,7 @@ MainWindow
 - 没有生效 DBC 时，DBC Tab 的文件选择区域保持可用，其他内容区域显示遮罩/引导；不影响 raw 页面收发。
 - DBC Tab 是**实时信号监视页**（阶段 5 已实现），而不是编辑器；主区按 message → signal 分组并可搜索，默认显示所有定义信号，“未收到”信号明确标注，另有每视图最多 5000 条的可滚动历史消息列表。细节见第 8 节。
 - 会话的 DBC、解析缓存和信号最新值状态彼此独立；同一帧可以在不同会话视图中用不同 DBC 解码。
-- **解析库已接入（阶段 4）**：采用维护 fork [`greyskysoul/dbclib`](https://github.com/greyskysoul/dbclib) 的 `qcananalyzer-v2` 分支（固定提交 `c255613`，基于上游 `8c111ec`，含 MinGW 8.1 与空 Network 修复），以 git submodule 放在 `libs/dbclib` 并由 qmake 直接编译。应用层 `DbcDatabase` 每次用全新 `DbcFile` 解析、按 `(CAN ID, 标准/扩展格式)` 建索引，并自行完成 payload/位域校验、位提取、mux 活动分支、范围/枚举与诊断，不直接依赖库内的解码/查找路径。Linux/GCC CI 实测与更大语料回归仍待完成。
+- **解析库已接入（阶段 4）**：采用维护 fork [`greyskysoul/dbclib`](https://github.com/greyskysoul/dbclib) 的 `qcananalyzer-v2` 分支（固定提交 `c255613`，基于上游 `8c111ec`，含 MinGW 8.1 与空 Network 修复），以 git submodule 放在 `libs/dbclib` 并由 qmake 直接编译。应用层 `DbcDatabase` 每次用全新 `DbcFile` 解析、按 `(CAN ID, 标准/扩展格式)` 建索引，并自行完成 payload/位域校验、位提取、mux 活动分支、范围/枚举与诊断，不直接依赖库内的解码/查找路径。发布 tag 的 Windows/Linux 工作流结果是每个版本的验收门槛；更大真实语料回归仍待完成。
 
 ### 3.2 raw 帧 DBC 解析状态
 
@@ -123,7 +123,7 @@ CanConnectionManager
 - `CanMessage` 原始帧是共享连接向上分发的基础事实；每个视图在此之上独立执行软过滤和 DBC 解码。
 - 连接级设置只能有一个生效值；视图级设置不能静默改变其他视图正在使用的物理连接。
 - DBC 文件解析错误、信号范围告警和底层 CAN 设备错误是不同类别，UI 与 API 不得混成一个“解析失败”。
-- 文档、界面和测试明确区分当前 v1.1.0 与 V2 规划。
+- 文档、界面和测试明确区分 v1.1.0 历史版本能力与 v2.0.0 已实现功能及尚未完成的验证。
 
 ## 5. 目标架构与所有权
 
@@ -299,7 +299,7 @@ MainWindow
 
 ## 11. V2 推荐实施阶段
 
-实施状态（2026-12-29）：阶段 1、2、3、4、5、工作区/SessionManager 持久化以及阶段 6 自动化压力/回归已完成（Windows/MinGW 本地通过）；阶段 6 的 Linux/GCC CI 实跑与真机硬件验证仍待完成。
+实施状态（2026-12-29）：阶段 1、2、3、4、5、工作区/SessionManager 持久化以及阶段 6 自动化压力/回归已完成（Windows/MinGW 本地通过）；每个发布 tag 由 Linux/GCC CI 验收后才会自动创建 release，真机硬件验证仍待完成。
 
 1. **风险验证（完成）**：对 dbclib 和真实 DBC 做独立 PoC；建立解码状态边界与基准向量。
 2. **共享连接核心（完成）**：抽离 connection manager/connection ownership；明确 endpoint key、attach/detach、参数冲突和 TX 分发；用 fake adapter 测“同一 endpoint 只 open 一次”。
@@ -307,9 +307,9 @@ MainWindow
 4. **DBC 生命周期与 raw 四态（完成）**：可选加载/切换 DBC、诊断、历史 raw 行重算、四态 tooltip/颜色/可访问文本。阶段 4 回归：`tests/dbc_core_test` 112 项检查 0 失败，`tests/session_dbc_test` 82 项检查 0 失败；Windows Qt 5.15.2 + MinGW 8.1 Release 应用构建通过。覆盖 Intel/Motorola、有符号、64-bit、CAN-FD、枚举、mux 活动分支、短/长 payload、位域越界、未知枚举/范围警告、部分解析、切换 DBC、失败保留旧库和 300 行历史分批重算。
 5. **信号监视与导航（完成）**：实时 DBC Tab（搜索、未收到/实时/陈旧、限频刷新）、每视图 5000 条历史消息列表、帧信号详情（含可展开原始信息）、raw/历史帧→信号详情→DBC 信号定位高亮。阶段 5/持久化后的回归：`tests/dbc_core_test` 119 项、`tests/session_dbc_test` 230 项、`tests/connection_core_test` 76 项、`tests/persistence_test` 116 项均 0 失败；Windows Qt 5.15.2 + MinGW 8.1 Release 应用构建通过。覆盖物理值格式化、实时/陈旧/未收到、mux 活动分支、范围/未知枚举告警、搜索（ID/报文名/信号名）、历史消息与历史值、DBC 切换重置、详情与导航、失败/`!` 帧导航边界、视图配置导出/应用、工作区相对/绝对 DBC 路径、schemaVersion 兼容与备份搜索、SessionManager 记录增删改与恢复。
 - **工作区与 SessionManager 持久化（完成）**：工作区 JSON 保存视图配置与 ADS dock 布局；SessionManager 在应用配置目录维护独立历史会话 JSON；文件菜单接入保存/另存/打开工作区与会话管理器；实现 endpoint 预检/替换/跳过、DBC 失效重定位、版本不兼容时备份与兼容备份选择。详见第 5.4 节实现状态。
-6. **压力与回归验证（自动化已实现，Windows/MinGW 本地通过）**：新增 `tests/stress_regression_test`（58 项检查），覆盖 6000 帧三视图高频流量、raw/history 5000 行限容、独立过滤、共享 TX 唯一事件、相同 RX 不被猜测为回显、DBC 重算与历史裁剪并发，以及最后一个视图直接析构的生命周期；发现并修复了视图析构期间共享连接 `closed` 回调重入已销毁控件的崩溃。Windows 本地基线为 connection 76、dbc 119、session 230、persistence 116、stress 58 项，均 0 失败；6000 帧三视图实测约 4500 帧/秒。Windows/Linux CI 均已纳入 session、persistence、stress 回归，使用 `QT_QPA_PLATFORM=offscreen`；Linux/GCC CI 实跑结果尚未获得，真机硬件高频回显与更大真实语料仍待专项验证。
+6. **压力与回归验证（自动化已实现，Windows/MinGW 本地通过）**：新增 `tests/stress_regression_test`（58 项检查），覆盖 6000 帧三视图高频流量、raw/history 5000 行限容、独立过滤、共享 TX 唯一事件、相同 RX 不被猜测为回显、DBC 重算与历史裁剪并发，以及最后一个视图直接析构的生命周期；发现并修复了视图析构期间共享连接 `closed` 回调重入已销毁控件的崩溃。Windows 本地基线为 connection 76、dbc 119、session 230、persistence 116、stress 58 项，均 0 失败。Windows/Linux CI 均配置 session、persistence、stress 回归并使用 `QT_QPA_PLATFORM=offscreen`；每个 release tag 的具体结果以对应 Actions 运行为准，真机硬件高频回显与更大真实语料仍待专项验证。
 
-后续仍待解决：Linux/GCC CI 实跑及更大真实 DBC 语料回归；多视图真机高频负载与驱动回显专项验证；英文翻译与 `.qm` 已随持久化更新，但跨平台发布检查仍待完成。
+后续仍待解决：更大真实 DBC 语料回归；多视图真机高频负载与驱动回显专项验证；每次发布均需确认对应的跨平台 CI 通过。
 
 如实施中发现共享 adapter API 或 DBC 库限制导致设计需改，先更新本规格再动代码；不应把旧架构的“一个 widget 一个 adapter”机械扩展成多次 open。
 
@@ -381,10 +381,10 @@ MainWindow
 
 ## 14. 后续 AI 开发要求
 
-1. 本文是 V2 设计规格；除“当前实现”章节外都不得写成当前 v1.1.0 能力。
+1. 本文记录 v2.0.0 的设计与实现；后续未实现功能必须明确标为规划，不得混写成当前能力。
 2. V2 改动需按本文确认项与待讨论项工作；遇到关键决策没有答案时，先询问或按建议默认提出方案，不要自行扩大范围。
 3. 共享连接落地前，不得让多个 `CanSessionWidget` 各自对同一物理 endpoint 调用 `open()`；先抽离连接所有权、订阅和 last-view 生命周期。
-4. DBC 解析库仍是候选；未完成真实文件、双平台和许可证验证前不要将 `dbclib` 锁为依赖。
+4. `dbclib` 已固定为 v2.0.0 的集成依赖；升级或替换前仍须补齐 Linux/GCC、真实 DBC 语料和许可证发布核查。
 5. 不内置 DBC 编辑器；不隐式增加 DBC signal TX、CRC 插件或多 DBC 冲突规则。
 6. 所有新增/删除 C++ 文件同步更新 `QCanAnalyzer.pro`；保持 Qt 5.15+/C++17、MinGW/GCC 和当前 Qt 翻译约定。
 7. 每次实现阶段完成后，更新本规格的已确认/已实现状态、验收结果和剩余问题；共享连接落地后同步重写“当前实现架构”。

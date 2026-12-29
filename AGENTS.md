@@ -9,7 +9,8 @@ Qt/C++ 多会话 CAN / CAN-FD 总线调试分析工具。功能特性、支持�
 ```bash
 mkdir -p libs && cd libs
 git clone --depth 1 --branch 4.5.0 https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git
-git clone --depth 1 https://github.com/Simsys/qhexedit2.git
+git clone https://github.com/Simsys/qhexedit2.git
+git -C qhexedit2 checkout 5b6b9f3b64805ed3614b9d6960bc4e8209d068e7
 cd ..
 git lfs pull
 # ADS 4.5.0 的 ads_version.h 由 CMake 生成，qmake 构建下必须手工提供：
@@ -136,9 +137,9 @@ MainWindow (QStackedWidget: 欢迎页 / CDockManager)
 
 ## V2 实现进度与已确认设计
 
-> 共享连接核心、会话视图绑定、创建视图复用已有连接与独立标题、DBC 生命周期与 raw 四态、DBC 实时信号监视/历史消息/raw→DBC 导航、工作区与 SessionManager 持久化、阶段 6 自动化压力/回归均已实现（Windows/MinGW 本地实测通过；Linux/GCC CI 步骤已补齐，尚无本次实跑结果）；其余未标注条目仍是设计基线，不得写成当前已实现能力。完整需求、架构、验收标准和待讨论事项见 [doc/PROJECT_DESIGN.md](doc/PROJECT_DESIGN.md)。
+> 共享连接核心、会话视图绑定、创建视图复用已有连接与独立标题、DBC 生命周期与 raw 四态、DBC 实时信号监视/历史消息/raw→DBC 导航、工作区与 SessionManager 持久化、阶段 6 自动化压力/回归均已实现（Windows/MinGW 本地回归通过；GitHub tag 工作流要求 Windows/Linux 构建和回归全部通过后才创建发布）；其余未标注条目仍是设计基线，不得写成当前已实现能力。真机高负载和更大真实 DBC 语料仍待专项验证。完整需求、架构、验收标准和待讨论事项见 [doc/PROJECT_DESIGN.md](doc/PROJECT_DESIGN.md)。
 
-- **不内置 DBC 编辑器**；提供 DBC 文件解析和实时信号监视。解析库为 git submodule [`greyskysoul/dbclib`](https://github.com/greyskysoul/dbclib) 的 `qcananalyzer-v2` 分支（固定提交 `c255613`）；应用层 `dbc/dbcdatabase` 已实现加载/索引/校验/位提取/四态，Linux/GCC CI 实测仍待完成。
+- **不内置 DBC 编辑器**；提供 DBC 文件解析和实时信号监视。解析库为 git submodule [`greyskysoul/dbclib`](https://github.com/greyskysoul/dbclib) 的 `qcananalyzer-v2` 分支（固定提交 `c255613`）；应用层 `dbc/dbcdatabase` 已实现加载/索引/校验/位提取/四态；发布前以 v2.0.0 tag 对应的 Windows/Linux CI 结果为准。
 - **DBC 生命周期（已实现）**：新建会话时可选 DBC；视图内 DBC 页可选择/替换/重新加载/卸载；未加载时只显示文件选择区与引导，加载失败保留旧库（首次失败不激活，可重试）。
 - **DBC 实时信号监视（已实现，阶段 5）**：DBC 页按 message → signal 树展示所有定义信号（报文分组默认折叠），支持按报文 ID、报文名、信号名搜索；显示物理值/单位/原始值/枚举/最近更新时间和 `未收到`/`实时`/`陈旧`（2 秒未更新）状态。监视状态由 100ms 定时器批量刷新 dirty 行，不给每帧全量刷新。加载/切换/卸载 DBC 会重置监视值，历史行重算不回填实时值。
 - **历史消息列表（已实现）**：DBC 页底部历史表与视图 raw 表同源（同一 `m_rowRecords`，上限 5000，最新在底部），每条被该视图过滤器接受的 RX/TX 帧一行；切换 DBC 时按批次同步重算解析状态。
@@ -154,4 +155,4 @@ MainWindow (QStackedWidget: 欢迎页 / CDockManager)
 - 新建视图可设置独立的 dock 标签标题；默认标题应可区分同一设备上的多个视图（已实现）。
 - 多视图 RX/TX 分发须避免重复打开设备和重复显示发送回显；实时解码/UI 刷新应批量或限频，不能简单复制每帧 `QTableWidget::insertRow()` 到所有视图。
 
-共享连接所有权和订阅生命周期已经抽离；后续不要在视图中重新引入 adapter 的 `open()/close()` 或重复创建适配器。DBC 生命周期、诊断、raw 四态、实时信号监视/历史消息/raw→DBC 导航、工作区与 SessionManager 持久化、阶段 6 自动化压力回归已实现，不要重复实现或绕开 `DbcDatabase`/`Persistence` 层；剩余主要是 Linux/GCC CI 实跑、真机高吞吐/驱动回显验证和更大真实 DBC 语料回归。
+共享连接所有权和订阅生命周期已经抽离；后续不要在视图中重新引入 adapter 的 `open()/close()` 或重复创建适配器。DBC 生命周期、诊断、raw 四态、实时信号监视/历史消息/raw→DBC 导航、工作区与 SessionManager 持久化、阶段 6 自动化压力回归已实现，不要重复实现或绕开 `DbcDatabase`/`Persistence` 层；后续主要是每个发布 tag 的双平台 CI 门禁、真机高吞吐/驱动回显验证和更大真实 DBC 语料回归。

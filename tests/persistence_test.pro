@@ -5,7 +5,7 @@ CONFIG -= app_bundle debug_and_release
 QT += core
 QT -= gui testlib
 
-DEFINES += APP_VERSION=\\\"1.1.0\\\"
+DEFINES += APP_VERSION=\\\"2.0.0\\\"
 INCLUDEPATH += $$PWD/..
 
 SOURCES += \

@@ -25,21 +25,22 @@
 | Windows x64 | `QCanAnalyzer-windows-x64.zip` | 免安装，解压后运行 `QCanAnalyzer.exe` |
 | Linux x86_64 | `QCanAnalyzer-*.AppImage` | `chmod +x` 后直接运行 |
 
-前往 [**Releases**](https://github.com/greyskysoul/QCanAnalyzer/releases/latest) 下载最新版 **v1.1.0**；历史版本见 [全部发布](https://github.com/greyskysoul/QCanAnalyzer/releases)。
+前往 [**Releases**](https://github.com/greyskysoul/QCanAnalyzer/releases/latest) 下载当前可用版本；历史版本见 [全部发布](https://github.com/greyskysoul/QCanAnalyzer/releases)。本分支正在准备 v2.0.0，变更与验证边界见 [v2.0.0 发布说明](doc/RELEASE_NOTES_v2.0.0.md)。
 
-## 更新亮点 (v1.1.0)
+## 更新亮点 (v2.0.0)
 
-- 📡 **CAN-FD 数据域波特率真正生效** — `CanInterface::open()` 新增数据域参数并在创建会话时正确下发，仲裁域 / 数据域可分别配置
-- 🔢 **统一 CAN-FD DLC 语义** — `CanMessage::dlc` 全链路统一为数据字节数，修正长帧显示
-- 🧹 **清理编译警告与死代码**，精简注释
-- 📸 **文档更新** — 更新了当前界面截图
+- 🔗 **共享 CAN 连接** — 多个独立会话视图可订阅同一物理 endpoint，避免重复打开适配器。
+- 📊 **DBC 监视与导航** — 增加视图级 DBC 解析状态、实时信号值、限量历史帧、信号详情及 raw 到信号的导航。
+- 💾 **工作区与会话管理器** — 保存和恢复会话配置及停靠布局，并对 JSON 兼容和备份进行保护。
+- 🧪 **扩展回归覆盖** — 覆盖连接、DBC、持久化、视图生命周期和压力场景。
+- 完整范围与验证说明见 [v2.0.0 发布说明](doc/RELEASE_NOTES_v2.0.0.md)。
 
 ## 目录
 
 - [下载](#下载)
-- [更新亮点 (v1.1.0)](#更新亮点-v110)
+- [更新亮点 (v2.0.0)](#更新亮点-v200)
 - [功能特性](#功能特性)
-- [V2 设计方向（规划中）](#v2-设计方向规划中)
+- [v2.0.0 范围与验证](#v200-范围与验证)
 - [支持的设备](#支持的设备)
 - [截图](#截图)
 - [快速开始](#快速开始)
@@ -63,22 +64,9 @@
 - 🌍 **多语言** — 内置简体中文 / English 翻译系统
 - 🎨 **高 DPI 适配** — 175% 缩放正常
 
-## V2 开发进展（进行中）
+## v2.0.0 范围与验证
 
-当前工作区已开始 V2 实现（不属于 v1.1.0 发布内容）：
-
-- 多个独立会话视图共享同一个物理 CAN 连接；每个视图各自维护过滤器、DBC 状态、raw 表和标签标题，底层硬件只打开一次。
-- 新建会话或 DBC Tab 中可按视图可选加载 DBC（选择、替换、重新加载、卸载），并提供文件级诊断。
-- raw 帧表增加四态 DBC 解析列，带 tooltip、可访问文本和已有历史行的分批重算；未知枚举值和物理范围告警不会被误报为结构解码失败。
-- DBC 实时信号监视页按 message → signal 分组，可按报文 ID、报文名、信号名搜索；显示物理值、单位、原始值/枚举和最近更新时间。从未收到的信号显示“未收到”，收到后连续 2 秒未更新标记为“陈旧”。
-- 每个视图保留最近 5000 条历史消息列表（最新在底部）；双击 raw 帧或历史消息打开帧信号详情，展示成功解出的信号、枚举文本、原始值和位定义，CAN 帧原始信息位于可展开区域。
-- raw→DBC 两步导航：先双击 raw 帧或历史消息打开帧信号详情，再双击某个信号切换到 DBC Tab 并定位/高亮对应的实时监视项。`?` 无匹配和 `×` 结构解码失败的帧没有可导航信号，`!` 部分解析帧只提供实际成功解出的信号。
-- 工作区持久化（文件 → 打开/保存/另存工作区）：JSON 保存每个视图的 endpoint/连接参数、标题、过滤设置、DBC 路径、信号/历史分栏尺寸以及 ADS dock 布局，不保存 raw 历史消息或实时信号值。工作区目录内的 DBC 保存为相对路径，目录外的保存为绝对路径。打开工作区前预检全部 endpoint，可对不可用项选择替换或跳过对应会话，并在 DBC 文件缺失时提示重新定位。工作区与会话历史 JSON 均记录 `schemaVersion` 和 `createdByVersion`；无法转换的文件不会被静默覆盖，会搜索同目录下的应用生成兼容备份并提示选择，重建前先备份原文件。
-- 会话管理器（文件 → 会话管理器…）：在应用配置目录独立维护 `session-manager.json`，保存历史打开过的会话配置（DBC 路径为绝对路径），支持新建会话、打开历史记录和删除记录；会话创建与关闭时自动更新记录。
-
-阶段 6 的自动化压力/回归验证已补齐，并在 Windows/MinGW 本地通过；仍在进行：Linux/GCC CI 实跑、真机高频负载与驱动回显验证。
-
-完整的当前架构、状态定义、未决事项、实施阶段与验收标准见 [V2 详细设计说明](doc/PROJECT_DESIGN.md)。
+本版本增加视图级 DBC 信号监视以及工作区/会话持久化，同时保留原始 CAN/CAN-FD 收发流程。此版本不包含内置 DBC 编辑器或按 DBC 信号编码发送；每个视图支持一个 active DBC。五个回归测试套件已在 Windows/MinGW 本地通过；tag 工作流会在 Windows 与 Linux 构建/测试均成功后才创建发布资产。真机高负载/驱动回显和更大真实 DBC 语料验证仍待完成。完整细节见 [v2.0.0 发布说明](doc/RELEASE_NOTES_v2.0.0.md) 与 [V2 详细设计说明](doc/PROJECT_DESIGN.md)。
 
 ## 支持的设备
 
@@ -140,7 +128,8 @@ git submodule update --init --recursive
 # 2. 克隆其余依赖库 (libs/ 不入库，必须手动准备)
 mkdir -p libs && cd libs
 git clone --depth 1 --branch 4.5.0 https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git
-git clone --depth 1 https://github.com/Simsys/qhexedit2.git
+git clone https://github.com/Simsys/qhexedit2.git
+git -C qhexedit2 checkout 5b6b9f3b64805ed3614b9d6960bc4e8209d068e7
 # 国内镜像: git clone https://gitee.com/czyt1988/Qt-Advanced-Docking-System.git
 cd ..
 ```

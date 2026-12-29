@@ -25,21 +25,22 @@ English | [简体中文](README.zh-CN.md)
 | Windows x64 | `QCanAnalyzer-windows-x64.zip` | Portable, unzip and run `QCanAnalyzer.exe` |
 | Linux x86_64 | `QCanAnalyzer-*.AppImage` | `chmod +x` and run |
 
-Get the latest **v1.1.0** from [**Releases**](https://github.com/greyskysoul/QCanAnalyzer/releases/latest); see [all releases](https://github.com/greyskysoul/QCanAnalyzer/releases) for older versions.
+Download the latest available build from [**Releases**](https://github.com/greyskysoul/QCanAnalyzer/releases/latest); see [all releases](https://github.com/greyskysoul/QCanAnalyzer/releases) for older versions. This checkout prepares v2.0.0; its [release notes](doc/RELEASE_NOTES_v2.0.0.md) summarize the changes and remaining validation items.
 
-## Highlights (v1.1.0)
+## Highlights (v2.0.0)
 
-- 📡 **CAN-FD data-phase baud rate actually takes effect** — `CanInterface::open()` gained a data-phase parameter that is now properly passed when creating a session; arbitration and data phase can be configured independently
-- 🔢 **Unified CAN-FD DLC semantics** — `CanMessage::dlc` is now the payload byte count throughout, fixing long-frame display
-- 🧹 **Cleaned up compiler warnings and dead code**, trimmed comments
-- 📸 **Docs updated** — screenshots refreshed with the current UI
+- 🔗 **Shared CAN connections** — multiple independent session views can subscribe to one physical endpoint without opening the adapter repeatedly.
+- 📊 **DBC monitoring and navigation** — per-view DBC decode status, live signal values, bounded frame history, signal details, and raw-to-signal navigation.
+- 💾 **Workspace and Session Manager** — save and restore session configurations and dock layouts, with guarded JSON compatibility and backup handling.
+- 🧪 **Expanded regression coverage** — connection, DBC, persistence, view lifecycle, and stress tests.
+- See the [full v2.0.0 release notes](doc/RELEASE_NOTES_v2.0.0.md) for scope and verification caveats.
 
 ## Table of Contents
 
 - [Download](#download)
-- [Highlights (v1.1.0)](#highlights-v110)
+- [Highlights (v2.0.0)](#highlights-v200)
 - [Features](#features)
-- [V2 Design Direction (Planned)](#v2-design-direction-planned)
+- [V2.0.0 Scope and Validation](#v200-scope-and-validation)
 - [Supported Devices](#supported-devices)
 - [Screenshots](#screenshots)
 - [Quick Start](#quick-start)
@@ -63,22 +64,9 @@ Get the latest **v1.1.0** from [**Releases**](https://github.com/greyskysoul/QCa
 - 🌍 **Multilingual** — built-in Simplified Chinese / English translation system
 - 🎨 **High-DPI aware** — renders correctly at 175% scaling
 
-## V2 Development (In Progress)
+## V2.0.0 Scope and Validation
 
-The working tree contains the first V2 implementation stages (not part of the v1.1.0 release):
-
-- Multiple independent session views share one physical CAN connection. Each view keeps its own filters, DBC state, raw-frame table, and tab title; the hardware endpoint is opened only once.
-- Optional per-view DBC loading from the new-session dialog or the DBC tab (choose, replace, reload, unload), with file-level diagnostics.
-- A four-state DBC decode column in the raw-frame table with tooltips, accessibility text, and batched recomputation of existing rows. Unknown enum values and physical-range warnings do not masquerade as structural decode failures.
-- A live per-view DBC signal monitor grouped by message → signal, searchable by message ID/message name/signal name, with physical value, unit, raw value/enum and last-update columns. Never-received signals show “Not Received”; signals not updated for 2 seconds are marked stale.
-- A per-view history message list (latest 5000 frames, newest at the bottom) with double-click frame signal details: decoded signals, enum text, raw values and bit definitions, plus a collapsible raw CAN frame section.
-- Two-step raw→DBC navigation: double-click a raw frame or history row to open its signal detail, then double-click a decoded signal to switch to the DBC tab and locate/highlight the matching monitor row. Unmatched (`?`) or structurally invalid (`×`) frames expose no navigable signals; partially decoded (`!`) frames expose only their successfully decoded signals.
-- Workspace persistence (File → Open/Save/Save As Workspace): JSON stores each view's endpoint/connection parameters, title, filter settings, DBC path, signal/history splitter sizes and the ADS dock layout, without raw history or live signal values. DBC files inside the workspace directory are stored relative; external ones are absolute. Opening a workspace preflights all endpoints, lets the user replace unavailable endpoints or skip their sessions, and prompts to relocate missing DBC files. Both workspace and session-history JSON record `schemaVersion` and `createdByVersion`; incompatible files are never silently overwritten, compatible backups in the same directory are offered, and rebuilding backs up the original file first.
-- Session Manager (File → Session Manager…): an independent `session-manager.json` under the application configuration directory keeps historical session configurations (absolute DBC paths) and accepts creating a new session, reopening a record, or deleting a record. Records are updated as sessions are created or closed.
-
-Stage 6 automated stress/regression coverage has been added and passes locally on Windows/MinGW. Still in progress: Linux/GCC CI execution, real hardware/high-rate validation, and driver echo verification.
-
-See the [V2 Design Specification](doc/PROJECT_DESIGN.md) for current architecture, status semantics, unresolved decisions, implementation phases, and acceptance criteria.
+This release adds per-view DBC signal monitoring and workspace/session persistence while preserving the existing raw CAN/CAN-FD workflow. It does not include a built-in DBC editor or DBC-signal-based transmission; each view supports one active DBC. The five regression suites pass locally on Windows/MinGW; the tag workflow gates release asset creation on successful Windows and Linux builds/tests. Real-hardware high-rate/driver-echo checks and broader real-world DBC corpus validation remain outstanding. See the [release notes](doc/RELEASE_NOTES_v2.0.0.md) and [V2 design specification](doc/PROJECT_DESIGN.md) for details.
 
 ## Supported Devices
 
@@ -140,7 +128,8 @@ git submodule update --init --recursive
 # 2. Clone the other dependency libraries (libs/ is not tracked, you must prepare them manually)
 mkdir -p libs && cd libs
 git clone --depth 1 --branch 4.5.0 https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git
-git clone --depth 1 https://github.com/Simsys/qhexedit2.git
+git clone https://github.com/Simsys/qhexedit2.git
+git -C qhexedit2 checkout 5b6b9f3b64805ed3614b9d6960bc4e8209d068e7
 # China mirror: git clone https://gitee.com/czyt1988/Qt-Advanced-Docking-System.git
 cd ..
 ```

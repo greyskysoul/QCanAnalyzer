@@ -37,11 +37,12 @@ git submodule update --init --recursive
 ```bash
 mkdir -p libs && cd libs
 git clone --depth 1 --branch 4.5.0 https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git
-git clone --depth 1 https://github.com/Simsys/qhexedit2.git
+git clone https://github.com/Simsys/qhexedit2.git
+git -C qhexedit2 checkout 5b6b9f3b64805ed3614b9d6960bc4e8209d068e7
 cd ..
 ```
 
-> ADS 必须用 tag **4.5.0**：`QCanAnalyzer.pro` 中的源文件清单是按该版本写死的，master 不匹配。
+> ADS 必须用 tag **4.5.0**：`QCanAnalyzer.pro` 中的源文件清单是按该版本写死的，master 不匹配。qhexedit2 固定到提交 `5b6b9f3b64805ed3614b9d6960bc4e8209d068e7`，以保证可复现构建。
 > 若使用了其他位置的 ADS/qhexedit2，可用 `qmake "ADS_ROOT=/path" ...` 覆盖 `.pro` 中的默认路径。
 
 ADS 4.5.0 的 `ads_version.h` 由上游 CMake 生成，qmake 构建下需手工提供：

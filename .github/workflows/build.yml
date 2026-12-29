@@ -71,7 +71,8 @@ jobs:
         shell: pwsh
         run: |
           git clone --depth 1 --branch 4.5.0 https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git libs/Qt-Advanced-Docking-System
-          git clone --depth 1 https://github.com/Simsys/qhexedit2.git libs/qhexedit2
+          git clone https://github.com/Simsys/qhexedit2.git libs/qhexedit2
+          git -C libs/qhexedit2 checkout 5b6b9f3b64805ed3614b9d6960bc4e8209d068e7
 
       - name: Generate ads_version.h
         shell: pwsh
@@ -246,7 +247,8 @@ jobs:
       - name: Clone dependencies
         run: |
           git clone --depth 1 --branch 4.5.0 https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git libs/Qt-Advanced-Docking-System
-          git clone --depth 1 https://github.com/Simsys/qhexedit2.git libs/qhexedit2
+          git clone https://github.com/Simsys/qhexedit2.git libs/qhexedit2
+          git -C libs/qhexedit2 checkout 5b6b9f3b64805ed3614b9d6960bc4e8209d068e7
 
       - name: Generate ads_version.h
         run: |
@@ -346,6 +348,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout release source
+        uses: actions/checkout@v4
+
       - name: Download artifacts
         uses: actions/download-artifact@v4
         with:
@@ -356,4 +361,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: artifacts/*
-          generate_release_notes: true
+          body_path: doc/RELEASE_NOTES_${{ github.ref_name }}.md
+          generate_release_notes: false
