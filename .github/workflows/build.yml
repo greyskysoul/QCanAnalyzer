@@ -67,13 +67,6 @@ jobs:
             }
           }
 
-      - name: Clone dependencies
-        shell: pwsh
-        run: |
-          git clone --depth 1 --branch 4.5.0 https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git libs/Qt-Advanced-Docking-System
-          git clone https://github.com/Simsys/qhexedit2.git libs/qhexedit2
-          git -C libs/qhexedit2 checkout 5b6b9f3b64805ed3614b9d6960bc4e8209d068e7
-
       - name: Generate ads_version.h
         shell: pwsh
         run: |
@@ -244,12 +237,6 @@ jobs:
           done
           test -f $HOME/Qt/5.15.2/gcc_64/bin/qmake
 
-      - name: Clone dependencies
-        run: |
-          git clone --depth 1 --branch 4.5.0 https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git libs/Qt-Advanced-Docking-System
-          git clone https://github.com/Simsys/qhexedit2.git libs/qhexedit2
-          git -C libs/qhexedit2 checkout 5b6b9f3b64805ed3614b9d6960bc4e8209d068e7
-
       - name: Generate ads_version.h
         run: |
           cp ci/ads_version.h libs/Qt-Advanced-Docking-System/src/ads_version.h
@@ -363,3 +350,4 @@ jobs:
           files: artifacts/*
           body_path: doc/RELEASE_NOTES_${{ github.ref_name }}.md
           generate_release_notes: false
+          prerelease: true

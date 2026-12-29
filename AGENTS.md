@@ -4,14 +4,10 @@ Qt/C++ 多会话 CAN / CAN-FD 总线调试分析工具。功能特性、支持�
 
 ## 构建
 
-首次构建前必须先准备 `libs/`：`libs/dbclib` 是 git submodule（fork `greyskysoul/dbclib` 的 `qcananalyzer-v2` 分支），先执行 `git submodule update --init --recursive`；其余依赖被 `.gitignore` 忽略，需手动准备（ADS 需固定 tag 4.5.0，另需 qhexedit2 与 ADS 缺失的 `ads_version.h`）：
+首次构建前必须先准备 `libs/`：`libs/dbclib`（fork `greyskysoul/dbclib` 的 `qcananalyzer-v2` 分支）、`libs/qhexedit2`、`libs/Qt-Advanced-Docking-System`（固定 tag 4.5.0）都是 git submodule，先执行 `git submodule update --init --recursive`；随后拉取 LFS 资源并补齐 ADS 缺失的 `ads_version.h`：
 
 ```bash
-mkdir -p libs && cd libs
-git clone --depth 1 --branch 4.5.0 https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git
-git clone https://github.com/Simsys/qhexedit2.git
-git -C qhexedit2 checkout 5b6b9f3b64805ed3614b9d6960bc4e8209d068e7
-cd ..
+git submodule update --init --recursive
 git lfs pull
 # ADS 4.5.0 的 ads_version.h 由 CMake 生成，qmake 构建下必须手工提供：
 cp ci/ads_version.h libs/Qt-Advanced-Docking-System/src/ads_version.h
@@ -58,6 +54,18 @@ QT_QPA_PLATFORM=offscreen ./stress_regression_test.exe
 - 会话视图/压力测试无需硬件，使用测试内 `FakeAdapter`；它们依赖 Qt Widgets，Windows/Linux CI 都应设 `QT_QPA_PLATFORM=offscreen`（会打印找不到字体的警告，不影响检查）。
 - 当前基线（Windows Qt 5.15.2 + MinGW 8.1 Release）：`connection_core_test` 76 项、`dbc_core_test` 119 项、`session_dbc_test` 230 项、`persistence_test` 116 项、`stress_regression_test` 58 项均 0 失败。改 DBC 语义、共享连接、会话视图生命周期或持久化格式后先跑相关测试，再跑完整应用 Release 构建。
 
+## UI 截图
+
+界面 / 样式改动后，用仓库内的截图工具生成加载真实 `:/style.qss` 的整页截图：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/ui-screenshots/run_screenshots.ps1
+```
+
+- 默认增量构建并生成中英文 9 组界面（含关于对话框），输出到 `build/ui-screenshots/out/`；`-Locale zh_CN|en_US|all`、`-NoBuild`、`-BuildDir` 等参数见 [tools/ui-screenshots/README.md](tools/ui-screenshots/README.md)。
+- 截图程序位于 `tools/ui-screenshots/`，与主程序共用 `QCanAnalyzer.pri` 的源文件 / 表单 / 资源列表，并显式编入 MockCAN；不需要硬件，也不会读写真实工作区和会话历史。
+- 主程序 `QCanAnalyzer.pro` 与截图工具 `tools/ui-screenshots/ui-screenshots.pro` 都只负责各自的入口和目标配置；新增或删除共享源文件、表单、资源时同步 `QCanAnalyzer.pri`。
+
 ## 架构
 
 ```
@@ -85,11 +93,11 @@ MainWindow (QStackedWidget: 欢迎页 / CDockManager)
 - **UI 文本必须 `tr()` 或写进 `.ui`**。代码里动态设置/会被 `retranslateUi()` 重置的文本（状态标签、`setSpecialValueText`、`setSuffix` 等），要在该 widget 的 `changeEvent(QEvent::LanguageChange)` 里重新设置——见 `CanSessionWidget::retranslateDynamicUi()`。
 - **改完翻译必须重新生成 `.qm` 并提交**：`lupdate QCanAnalyzer.pro` → 编辑 `.ts` → `lrelease QCanAnalyzer.pro` → `git add -f *.qm`（`.gitignore` 忽略 `*.qm`，但两个 `.qm` 是被跟踪的，CI 只拷贝根目录产物、**从不运行 lrelease**）。`QCanAnalyzer_zh_CN.ts` 全为 `type="unfinished"`：源字符串本身即中文，界面靠回退到 source 显示，这是预期状态，不要「修好」它。
 - **`.ui` 只放静态骨架**：全仓库 `.ui` 的 `<connections/>` 均为空，信号连接、动态条目、逐控件样式都在 C++ 中。不要新增 `<connections>`；槽名用 `onXxxClicked()` 风格（刻意避开 `on_<object>_<signal>` 自动连接）。
-- **新增/删除源文件必须同步 `QCanAnalyzer.pro`**：没有 CMake、没有通配符、没有构建脚本。
+- **新增/删除共享源文件必须同步 `QCanAnalyzer.pri`**（主程序和截图工具共用）：没有 CMake、没有通配符、没有构建脚本；`QCanAnalyzer.pro` 只额外提供应用入口，`tools/ui-screenshots/ui-screenshots.pro` 额外提供截图入口与 MockCAN。
 - **平台守卫**：C++ 中用 `#ifndef Q_OS_LINUX`（非 Linux 分支）/`#ifdef Q_OS_LINUX`，Debug 用 `#ifdef QT_DEBUG`，与 `.pro` 的 `win32` / `unix:!macx` / `CONFIG(debug, ...)` 块保持一致。
 - 命名与风格：成员 `m_camelCase`，4 空格缩进，头文件 `#ifndef XXX_H` 保护。无 `.clang-format` / lint 配置。
-- 样式分散在各 widget 的 `setStyleSheet()`；`style.qss`（编译进资源）只管 `QCheckBox` 指示器，改它收益有限。
-- `third_party/` 是原样引入的厂商 SDK/驱动，**不要修改**；`libs/` 除 `dbclib` submodule 外仍是需手工克隆的上游依赖，不入库。
+- 样式分散在各 widget 的 `setStyleSheet()`，`style.qss`（编译进资源）是应用级 Material 主题：重点色为 Light Blue 600 `#039be5`（hover `#0288d1`、pressed `#0277bd`、container `#e1f5fe`、on-container `#01579b`）。`QPushButton`/`QComboBox` 的全局规则已补全背景、边框与 `::drop-down`/`::down-arrow` 子控件，不要只写其中一部分（否则 `QStyleSheetStyle` 会接管绘制并导致按钮透明、下拉箭头错位）；箭头图标在 `resources/chevron-*.svg`。按钮形态由 `ui/materialstyle.h` 的 `MaterialStyle::setButtonVariant()` 设置 `materialVariant` 属性（默认 outlined 白底描边，另有 filled/text/danger/dangerText）；`QToolButton` 只匹配显式声明该属性的控件。ADS 标签关闭按钮通过 `TabCloseButtonIsToolButton` 使用 `QToolButton`，避免套用全局 `QPushButton` 样式。改动样式后需用加载了 `:/style.qss` 的截图或真实应用验证（不加载全局样式的截图工具看不出此类问题）。
+- `third_party/` 是原样引入的厂商 SDK/驱动，**不要修改**；`libs/` 下的 `dbclib`、`qhexedit2`、`Qt-Advanced-Docking-System` 都是 git submodule，分别固定到各自记录的提交，不要随意改动其版本。
 
 ## 常见陷阱
 
@@ -107,7 +115,7 @@ MainWindow (QStackedWidget: 欢迎页 / CDockManager)
 
 1. `can/<name>adapter.h/.cpp` — 继承 `CanInterface`，实现 6 个纯虚函数；`open(channel, baud, dataBaud)` 中 `dataBaud == CanDataBaudRate::None` 表示经典 CAN。`scanDevices()` 填 `CanDeviceInfo` 时按复合编码写 `channel`。
 2. `can/caninterface.h` — 在 `CanAdapterType` 追加枚举值（`MockCan` 之前）。
-3. `QCanAnalyzer.pro` — 加入 `SOURCES`/`HEADERS`；平台专属代码放进对应的 `win32` / `unix:!macx` 块。
+3. `QCanAnalyzer.pri` — 加入 `SOURCES`/`HEADERS`（主程序和截图工具共用）；平台专属代码放进对应的 `win32` / `unix:!macx` 块。
 4. `ui/sessionconfigdialog.cpp` — 适配器下拉框 `addItem()`（显示名与 `CanAdapterType`）。
 5. `can/canmanager.cpp` — `createAdapter()` 工厂 switch（共享连接创建适配器）、`scanDevices()` switch（按类型创建栈上临时适配器扫描）和 `supportedAdapterTypes()`。
 6. `can/canmanager.cpp` — `defaultDeviceName()` 的 switch（默认标题/设备身份；`xxxAdapter::channelName(channel)`）。

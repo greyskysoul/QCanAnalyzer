@@ -7,6 +7,7 @@
 #include "ui/sessionconfigdialog.h"
 #include "ui/persistencecontroller.h"
 #include "ui/sessionmanagerdialog.h"
+#include "ui/materialstyle.h"
 
 #include <DockManager.h>
 #include <DockWidget.h>
@@ -22,9 +23,11 @@
 #include <QMessageBox>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QPushButton>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPlainTextEdit>
 #include <QVBoxLayout>
 #include <QStackedWidget>
 #include <QApplication>
@@ -67,6 +70,8 @@ MainWindow::MainWindow(const QString &initialLang, QWidget *parent)
     ads::CDockManager::setConfigFlag(ads::CDockManager::OpaqueSplitterResize, true);
     ads::CDockManager::setConfigFlag(ads::CDockManager::XmlCompressionEnabled, false);
     ads::CDockManager::setConfigFlag(ads::CDockManager::FocusHighlighting, true);
+    // 标签关闭按钮使用 QToolButton，避免被全局 Material QPushButton 样式影响。
+    ads::CDockManager::setConfigFlag(ads::CDockManager::TabCloseButtonIsToolButton, true);
     // CDockManager 本身是 CDockContainerWidget，需手动加入布局
     m_dockManager = new ads::CDockManager(dockContainer);
     dcl->addWidget(m_dockManager);
@@ -217,24 +222,25 @@ void MainWindow::setupMenuBar()
 
     QMenu *helpMenu = menuBar()->addMenu(tr("帮助(&H)"));
     QAction *aboutAct = new QAction(tr("关于(&A)"), this);
+    aboutAct->setObjectName(QStringLiteral("aboutAct"));
     connect(aboutAct, &QAction::triggered, this, [this]() {
         QDialog about(this);
         about.setWindowTitle(tr("关于 QCanAnalyzer"));
-        about.setFixedWidth(520);
+        about.setFixedWidth(640);
         about.setStyleSheet(QStringLiteral(
             "QDialog { background:#f4f7fb; }"
             "QFrame#aboutCard { background:#ffffff; border:1px solid #e8eaed; border-radius:12px; }"
             "QLabel#aboutTitle { color:#202124; font-size:21px; font-weight:600; }"
             "QLabel#aboutSubtitle { color:#5f6368; font-size:12px; }"
-            "QLabel#aboutVersion { color:#174ea6; background:#e8f0fe; border-radius:10px; padding:5px 9px; font-weight:600; }"
+            "QLabel#aboutVersion { color:#01579b; background:#e1f5fe; border-radius:10px; padding:5px 9px; font-weight:600; }"
             "QLabel#aboutSectionTitle { color:#5f6368; font-weight:600; }"
             "QLabel#aboutBody { color:#3c4043; }"
-            "QLabel#aboutRepoLink { color:#1a73e8; background:#f8f9fa; border-radius:6px; padding:10px; }"
-            "QLabel#aboutRepoLink a { color:#1a73e8; text-decoration:none; }"
+            "QLabel#aboutRepoLink { color:#039be5; background:#f8f9fa; border-radius:6px; padding:10px; }"
+            "QLabel#aboutRepoLink a { color:#039be5; text-decoration:none; }"
             "QLabel#aboutRepoLink a:hover { text-decoration:underline; }"
             "QLabel#aboutContribute { color:#5f6368; background:#f8f9fa; border-radius:6px; padding:10px; }"
-            "QPushButton { color:#ffffff; background:#1a73e8; border:none; border-radius:6px; padding:7px 18px; }"
-            "QPushButton:hover { background:#1765cc; }"));
+            "QPlainTextEdit#aboutThirdParty { color:#3c4043; background:#f8f9fa; border:1px solid #e8eaed;"
+            " border-radius:6px; padding:8px; font-size:12px; }"));
 
         auto *rootLayout = new QVBoxLayout(&about);
         rootLayout->setContentsMargins(18, 18, 18, 14);
@@ -294,12 +300,30 @@ void MainWindow::setupMenuBar()
         cardLayout->addWidget(featuresTitle);
         cardLayout->addWidget(featuresLabel);
 
-        auto *driverDllNoticeLabel = new QLabel(
-            tr("PCANBasic.dll 为 PEAK-System 厂商组件；ControlCAN.dll 与 ControlCANFD.dll 为 ZLG 厂商组件。上述 DLL 的知识产权归各自厂商所有，不属于本项目。"),
-            card);
-        driverDllNoticeLabel->setObjectName(QStringLiteral("aboutBody"));
-        driverDllNoticeLabel->setWordWrap(true);
-        cardLayout->addWidget(driverDllNoticeLabel);
+        auto *thirdPartyTitle = new QLabel(tr("第三方库与著作权"), card);
+        thirdPartyTitle->setObjectName(QStringLiteral("aboutSectionTitle"));
+        auto *thirdPartyText = new QPlainTextEdit(card);
+        thirdPartyText->setObjectName(QStringLiteral("aboutThirdParty"));
+        thirdPartyText->setAccessibleName(tr("第三方库与著作权"));
+        thirdPartyText->setReadOnly(true);
+        thirdPartyText->setLineWrapMode(QPlainTextEdit::WidgetWidth);
+        thirdPartyText->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        thirdPartyText->setFixedHeight(260);
+        thirdPartyText->setPlainText(QStringList{
+            tr("本软件使用以下第三方库（按上游许可证整理）："),
+            tr("• Qt 5.15 — © The Qt Company Ltd.；LGPL v3 / GPL v3 或商业许可"),
+            tr("• Qt Advanced Docking System 4.5.0 — © 2017 Uwe Kindler；LGPL v2.1+"),
+            tr("• qhexedit2 — © 2010-2025 Winfried Simon；LGPL v2.1+"),
+            tr("• dbclib — © 2021 Ingemar Hedvall；MIT（Bison 生成代码：GPL v3 + 特殊例外；Flex 生成代码：BSD 风格许可）"),
+            tr("• candle API — © 2016 Hubert Denkmair；LGPL v3+"),
+            tr("• CandleApiDriver（源自 cangaroo）— © 2016 Hubert Denkmair；GPL v2+"),
+            tr("随附 DLL 的著作权："),
+            tr("• PCANBasic.dll — © 2026 PEAK-System Technik GmbH。保留所有权利。"),
+            tr("• ControlCAN.dll / ControlCANFD.dll — © 珠海创芯科技有限公司。保留所有权利。"),
+            tr("上述 DLL 的知识产权归各自厂商所有，不属于本项目 MIT 许可证授权范围；使用及再分发须遵循相应厂商条款。")
+        }.join(QLatin1Char('\n')));
+        cardLayout->addWidget(thirdPartyTitle);
+        cardLayout->addWidget(thirdPartyText);
 
         auto *repoLabel = new QLabel(
             tr("GitHub 项目：<a href=\"%1\">github.com/greyskysoul/QCanAnalyzer</a>")
@@ -318,6 +342,8 @@ void MainWindow::setupMenuBar()
         rootLayout->addWidget(card);
 
         auto *buttonBox = new QDialogButtonBox(QDialogButtonBox::Ok, &about);
+        MaterialStyle::setButtonVariant(buttonBox->button(QDialogButtonBox::Ok),
+                                        MaterialStyle::ButtonVariant::Filled);
         connect(buttonBox, &QDialogButtonBox::accepted, &about, &QDialog::accept);
         rootLayout->addWidget(buttonBox);
         about.exec();

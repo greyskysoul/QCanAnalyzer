@@ -105,7 +105,7 @@
     </message>
     <message>
         <location line="+7"/>
-        <location filename="ui/cansessionwidget.cpp" line="+1917"/>
+        <location filename="ui/cansessionwidget.cpp" line="+1906"/>
         <source>波特率:</source>
         <translation>Baud Rate:</translation>
     </message>
@@ -126,7 +126,7 @@
     </message>
     <message>
         <location line="+13"/>
-        <location filename="ui/cansessionwidget.cpp" line="-1313"/>
+        <location filename="ui/cansessionwidget.cpp" line="-1314"/>
         <source>未连接</source>
         <translation>Disconnected</translation>
     </message>
@@ -295,8 +295,8 @@ Multiple conditions separated by comma</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location filename="ui/cansessionwidget.cpp" line="-377"/>
-        <location line="+548"/>
+        <location filename="ui/cansessionwidget.cpp" line="-382"/>
+        <location line="+554"/>
         <source> ms</source>
         <translation> ms</translation>
     </message>
@@ -307,7 +307,7 @@ Multiple conditions separated by comma</translation>
     </message>
     <message>
         <location line="+50"/>
-        <location filename="ui/cansessionwidget.cpp" line="-37"/>
+        <location filename="ui/cansessionwidget.cpp" line="-38"/>
         <source>发送</source>
         <translation>Send</translation>
     </message>
@@ -338,7 +338,7 @@ Multiple conditions separated by comma</translation>
     </message>
     <message>
         <location line="+9"/>
-        <location filename="ui/cansessionwidget.cpp" line="+222"/>
+        <location filename="ui/cansessionwidget.cpp" line="+223"/>
         <source>未加载 DBC</source>
         <translation>No DBC loaded</translation>
     </message>
@@ -426,42 +426,42 @@ Multiple conditions separated by comma</translation>
         <translation type="vanished">Details</translation>
     </message>
     <message>
-        <location filename="ui/cansessionwidget.cpp" line="-502"/>
+        <location filename="ui/cansessionwidget.cpp" line="-503"/>
         <source>⚠ %1</source>
         <translation>⚠ %1</translation>
     </message>
     <message>
-        <location line="-366"/>
-        <location line="+578"/>
+        <location line="-371"/>
+        <location line="+584"/>
         <source>标准数据帧</source>
         <translation>Standard Data Frame</translation>
     </message>
     <message>
-        <location line="-577"/>
-        <location line="+578"/>
+        <location line="-583"/>
+        <location line="+584"/>
         <source>扩展数据帧</source>
         <translation>Extended Data Frame</translation>
     </message>
     <message>
-        <location line="-577"/>
-        <location line="+578"/>
+        <location line="-583"/>
+        <location line="+584"/>
         <source>远程帧</source>
         <translation>Remote Frame</translation>
     </message>
     <message>
-        <location line="-545"/>
-        <location line="+548"/>
+        <location line="-551"/>
+        <location line="+554"/>
         <source>最快</source>
         <translation>Fastest</translation>
     </message>
     <message>
-        <location line="-435"/>
-        <location line="+441"/>
+        <location line="-436"/>
+        <location line="+442"/>
         <source>SocketCAN (请用 ip link 命令设置波特率)</source>
         <translation>SocketCAN (use ip link to set baud rate)</translation>
     </message>
     <message>
-        <location line="-364"/>
+        <location line="-365"/>
         <source>没有可重新加载的 DBC 文件</source>
         <translation>There is no DBC file to reload.</translation>
     </message>
@@ -473,17 +473,17 @@ Multiple conditions separated by comma</translation>
     </message>
     <message>
         <location line="-59"/>
-        <location line="+226"/>
+        <location line="+227"/>
         <source>⚠ 设备已断开</source>
         <translation>⚠ Device Disconnected</translation>
     </message>
     <message>
-        <location line="-193"/>
+        <location line="-194"/>
         <source>● 已连接</source>
         <translation>● Connected</translation>
     </message>
     <message>
-        <location line="+279"/>
+        <location line="+280"/>
         <source>选择 DBC 文件</source>
         <translation>Select DBC File</translation>
     </message>
@@ -769,7 +769,7 @@ Message: %1</translation>
         <translation type="vanished">Disconnect</translation>
     </message>
     <message>
-        <location line="-1007"/>
+        <location line="-1008"/>
         <source>通道 %1</source>
         <translation>Channel %1</translation>
     </message>
@@ -779,7 +779,7 @@ Message: %1</translation>
         <translation>Stop</translation>
     </message>
     <message>
-        <location line="+50"/>
+        <location line="+51"/>
         <location line="+1129"/>
         <source>仲裁域:</source>
         <translation>Arbitration:</translation>
@@ -980,7 +980,7 @@ Message: %1</translation>
 <context>
     <name>EndpointResolutionDialog</name>
     <message>
-        <location filename="ui/endpointresolutiondialog.cpp" line="+19"/>
+        <location filename="ui/endpointresolutiondialog.cpp" line="+20"/>
         <source>端点替换</source>
         <translation>Endpoint Replacement</translation>
     </message>
@@ -1023,7 +1023,7 @@ Message: %1</translation>
 <context>
     <name>FrameSignalDialog</name>
     <message>
-        <location filename="ui/framesignaldialog.cpp" line="+24"/>
+        <location filename="ui/framesignaldialog.cpp" line="+25"/>
         <source>帧信号详情</source>
         <translation>Frame Signal Details</translation>
     </message>
@@ -1090,7 +1090,7 @@ DBC status: %1 %2</translation>
         <translation>Raw CAN Frame Info</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+43"/>
         <source>未定义枚举</source>
         <translation>Undefined enum</translation>
     </message>
@@ -1199,17 +1199,17 @@ DBC status: %1 %2</translation>
     <name>MainWindow</name>
     <message>
         <location filename="mainwindow.ui" line="+14"/>
-        <location filename="mainwindow.cpp" line="+260"/>
+        <location filename="mainwindow.cpp" line="+266"/>
         <source>QCanAnalyzer</source>
         <translation>QCanAnalyzer</translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="+260"/>
+        <location filename="mainwindow.cpp" line="+280"/>
         <source>QCanAnalyzer %1 - CAN Bus Debug Tool</source>
         <translation>QCanAnalyzer %1 - CAN Bus Debug Tool</translation>
     </message>
     <message>
-        <location line="-376"/>
+        <location line="-397"/>
         <source>文件(&amp;F)</source>
         <translation>&amp;File</translation>
     </message>
@@ -1230,12 +1230,12 @@ DBC status: %1 %2</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+495"/>
+        <location line="+516"/>
         <source>保存工作区</source>
         <translation>Save Workspace</translation>
     </message>
     <message>
-        <location line="-489"/>
+        <location line="-510"/>
         <source>工作区另存为…</source>
         <translation>Save Workspace As…</translation>
     </message>
@@ -1280,7 +1280,7 @@ DBC status: %1 %2</translation>
         <translation>&amp;About</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>关于 QCanAnalyzer</source>
         <translation>About QCanAnalyzer</translation>
     </message>
@@ -1319,12 +1319,72 @@ DBC status: %1 %2</translation>
         <translation>Multi-session management · CAN-FD · Live DBC decoding · History review</translation>
     </message>
     <message>
-        <location line="+7"/>
         <source>PCANBasic.dll 为 PEAK-System 厂商组件；ControlCAN.dll 与 ControlCANFD.dll 为 ZLG 厂商组件。上述 DLL 的知识产权归各自厂商所有，不属于本项目。</source>
-        <translation>PCANBasic.dll is a PEAK-System component; ControlCAN.dll and ControlCANFD.dll are ZLG components. Intellectual property in these DLLs belongs to their respective vendors, not this project.</translation>
+        <translation type="vanished">PCANBasic.dll is a PEAK-System component; ControlCAN.dll and ControlCANFD.dll are ZLG components. Intellectual property in these DLLs belongs to their respective vendors, not this project.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+6"/>
+        <location line="+4"/>
+        <source>第三方库与著作权</source>
+        <translation>Third-party libraries and copyright</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>本软件使用以下第三方库（按上游许可证整理）：</source>
+        <translation>This software uses the following third-party libraries (per their upstream licenses):</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>• Qt 5.15 — © The Qt Company Ltd.；LGPL v3 / GPL v3 或商业许可</source>
+        <translation>• Qt 5.15 — © The Qt Company Ltd.; LGPL v3 / GPL v3 or commercial license</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>• Qt Advanced Docking System 4.5.0 — © 2017 Uwe Kindler；LGPL v2.1+</source>
+        <translation>• Qt Advanced Docking System 4.5.0 — © 2017 Uwe Kindler; LGPL v2.1+</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>• qhexedit2 — © 2010-2025 Winfried Simon；LGPL v2.1+</source>
+        <translation>• qhexedit2 — © 2010-2025 Winfried Simon; LGPL v2.1+</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>• dbclib — © 2021 Ingemar Hedvall；MIT（Bison 生成代码：GPL v3 + 特殊例外；Flex 生成代码：BSD 风格许可）</source>
+        <translation>• dbclib — © 2021 Ingemar Hedvall; MIT (Bison-generated code: GPL v3 + special exception; Flex-generated code: BSD-style license)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>• candle API — © 2016 Hubert Denkmair；LGPL v3+</source>
+        <translation>• candle API — © 2016 Hubert Denkmair; LGPL v3+</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>• CandleApiDriver（源自 cangaroo）— © 2016 Hubert Denkmair；GPL v2+</source>
+        <translation>• CandleApiDriver (from cangaroo) — © 2016 Hubert Denkmair; GPL v2+</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>随附 DLL 的著作权：</source>
+        <translation>Copyright of bundled DLLs:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>• PCANBasic.dll — © 2026 PEAK-System Technik GmbH。保留所有权利。</source>
+        <translation>• PCANBasic.dll — © 2026 PEAK-System Technik GmbH. All rights reserved.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>• ControlCAN.dll / ControlCANFD.dll — © 珠海创芯科技有限公司。保留所有权利。</source>
+        <translation>• ControlCAN.dll / ControlCANFD.dll — © 珠海创芯科技有限公司. All rights reserved.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>上述 DLL 的知识产权归各自厂商所有，不属于本项目 MIT 许可证授权范围；使用及再分发须遵循相应厂商条款。</source>
+        <translation>Intellectual property in these DLLs belongs to their respective vendors and is not covered by this project's MIT license; their use and redistribution are subject to the applicable vendor terms.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>GitHub 项目：&lt;a href=&quot;%1&quot;&gt;github.com/greyskysoul/QCanAnalyzer&lt;/a&gt;</source>
         <translation>GitHub project: &lt;a href=&quot;%1&quot;&gt;github.com/greyskysoul/QCanAnalyzer&lt;/a&gt;</translation>
     </message>
@@ -1334,7 +1394,7 @@ DBC status: %1 %2</translation>
         <translation>Issues and pull requests are welcome. Help make QCanAnalyzer better.</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+15"/>
         <source>语言(&amp;L)</source>
         <translation>&amp;Language</translation>
     </message>
@@ -1857,8 +1917,8 @@ Relocate the file?</translation>
         <translation>Refresh</translation>
     </message>
     <message>
-        <location line="+15"/>
-        <location filename="ui/sessionconfigdialog.cpp" line="+258"/>
+        <location line="+21"/>
+        <location filename="ui/sessionconfigdialog.cpp" line="+252"/>
         <location line="+14"/>
         <source>波特率:</source>
         <translation>Baud Rate:</translation>
@@ -1899,12 +1959,12 @@ Relocate the file?</translation>
         <translation>Browse…</translation>
     </message>
     <message>
-        <location filename="ui/sessionconfigdialog.cpp" line="-237"/>
+        <location filename="ui/sessionconfigdialog.cpp" line="-230"/>
         <source>MockCAN (虚拟调试)</source>
         <translation>MockCAN (Virtual Debug)</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+23"/>
         <source>选择 DBC 文件</source>
         <translation>Select DBC File</translation>
     </message>
@@ -1915,7 +1975,7 @@ Relocate the file?</translation>
     </message>
     <message>
         <location line="+13"/>
-        <location line="+194"/>
+        <location line="+189"/>
         <source>创建会话</source>
         <translation>Create Session</translation>
     </message>
@@ -2044,7 +2104,7 @@ Close all ZCAN sessions to get the latest device list.</translation>
 <context>
     <name>SessionManagerDialog</name>
     <message>
-        <location filename="ui/sessionmanagerdialog.cpp" line="+42"/>
+        <location filename="ui/sessionmanagerdialog.cpp" line="+43"/>
         <source>会话管理器</source>
         <translation>Session Manager</translation>
     </message>
@@ -2109,7 +2169,7 @@ Close all ZCAN sessions to get the latest device list.</translation>
         <translation>Close</translation>
     </message>
     <message>
-        <location line="+116"/>
+        <location line="+120"/>
         <source>删除会话记录</source>
         <translation>Delete Session Record</translation>
     </message>

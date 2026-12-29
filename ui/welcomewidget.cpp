@@ -35,7 +35,7 @@ WelcomeWidget::WelcomeWidget(QWidget *parent)
 
     const int lineWidth = qMax(120, qRound(180 * devicePixel / 2));
     ui->dividerLine->setFixedWidth(lineWidth);
-    ui->dividerLine->setStyleSheet("background-color: #1a73e8; border-radius: 1px;");
+    ui->dividerLine->setStyleSheet("background-color: #039be5; border-radius: 1px;");
 
     const int descSize = qMax(11, qRound(13 * devicePixel / 2));
     ui->descLabel->setStyleSheet(
@@ -49,11 +49,12 @@ WelcomeWidget::WelcomeWidget(QWidget *parent)
                                qMax(20, qRound(22 * devicePixel / 2)));
 
     const QString secondaryButtonStyle = QStringLiteral(
-        "QPushButton { background:#ffffff; color:#3c4043; border:1px solid #dadce0;"
-        " border-radius:8px; padding:0 18px; text-align:left; font-size:14px; font-weight:500; }"
-        "QPushButton:hover { background:#f8faff; border-color:#1a73e8; }"
-        "QPushButton:pressed { background:#e8f0fe; }"
-        "QPushButton:focus { border:2px solid #1a73e8; }");
+        "QPushButton { background:#ffffff; color:#01579b; border:1px solid #c4c7c5;"
+        " border-radius:12px; padding:0 18px; text-align:left; font-size:14px; font-weight:600; }"
+        "QPushButton:hover { background:#e1f5fe; border-color:#039be5; }"
+        "QPushButton:pressed { background:#b3e5fc; border-color:#0288d1; }"
+        "QPushButton:focus { border:2px solid #039be5; }"
+        "QPushButton:disabled { color:#9aa0a6; background:#f1f3f4; border-color:#e0e0e0; }");
 
     const auto setupButton = [&](QPushButton *button, const QString &iconPath,
                                  const QString &style) {

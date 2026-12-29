@@ -2,3 +2,13 @@
 	path = libs/dbclib
 	url = https://github.com/greyskysoul/dbclib.git
 	branch = qcananalyzer-v2
+
+[submodule "libs/qhexedit2"]
+	path = libs/qhexedit2
+	url = https://github.com/Simsys/qhexedit2.git
+
+[submodule "libs/Qt-Advanced-Docking-System"]
+	path = libs/Qt-Advanced-Docking-System
+	url = https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git
+	branch = 4.5.0
+	ignore = untracked

@@ -109,7 +109,7 @@ sudo ip link set up vcan0
 
 ![Session manager](pic/session_manager_en.png)
 
-*Screenshots were captured with the debug-only MockCAN virtual adapter and demo data.*
+*Screenshots are generated with the debug-only MockCAN virtual adapter and demo data using the tracked [tools/ui-screenshots](tools/ui-screenshots/README.md) tool.*
 
 ## Quick Start
 
@@ -130,20 +130,10 @@ See [BUILD.md](BUILD.md) for detailed steps; the short version:
 ### Steps
 
 ```bash
-# 1. Initialize the dbclib submodule (fork branch qcananalyzer-v2)
+# 1. Initialize the dependency submodules (dbclib / qhexedit2 / ADS, checked out at the pinned commits)
 git submodule update --init --recursive
 
-# 2. Clone the other dependency libraries (libs/ is not tracked, you must prepare them manually)
-mkdir -p libs && cd libs
-git clone --depth 1 --branch 4.5.0 https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git
-git clone https://github.com/Simsys/qhexedit2.git
-git -C qhexedit2 checkout 5b6b9f3b64805ed3614b9d6960bc4e8209d068e7
-# China mirror: git clone https://gitee.com/czyt1988/Qt-Advanced-Docking-System.git
-cd ..
-```
-
-```bash
-# 3. Pull LFS assets and add the missing ADS version header (required for qmake builds)
+# 2. Pull LFS assets and add the missing ADS version header (required for qmake builds)
 git lfs pull
 cp ci/ads_version.h libs/Qt-Advanced-Docking-System/src/ads_version.h
 ```
@@ -230,9 +220,9 @@ QCanAnalyzer/
 │   ├── sessionconfigdialog.h/.cpp/.ui   # New session dialog (device/channel/baud/CAN-FD)
 │   └── cansessionwidget.h/.cpp/.ui     # CAN session panel (TX/RX/table/soft filters/CSV export)
 ├── pic/                       # Screenshots
-└── libs/
-    ├── Qt-Advanced-Docking-System/  # Docking framework (clone it yourself)
-    ├── qhexedit2/                   # Hex editor (clone it yourself)
+└── libs/                            # All are git submodules
+    ├── Qt-Advanced-Docking-System/  # Docking framework (pinned to tag 4.5.0)
+    ├── qhexedit2/                   # Hex editor (pinned to commit 5b6b9f3)
     └── dbclib/                      # DBC parser (git submodule, fork branch qcananalyzer-v2)
 ```
 
@@ -258,6 +248,6 @@ Then register the adapter in `CanSessionWidget`. A complete integration touches 
 
 ## License
 
-QCanAnalyzer's source code is licensed under MIT. The bundled `PCANBasic.dll` is a PEAK-System component; `ControlCAN.dll` and `ControlCANFD.dll` are ZLG components. Intellectual property in these DLLs belongs to their respective vendors; they are not covered by this project's MIT license. Their use and any redistribution remain subject to the applicable vendor terms.
+QCanAnalyzer's source code is licensed under MIT. The bundled `PCANBasic.dll` is © 2026 PEAK-System Technik GmbH; `ControlCAN.dll` and `ControlCANFD.dll` are © 珠海创芯科技有限公司. Intellectual property in these DLLs belongs to their respective vendors; they are not covered by this project's MIT license. Their use and any redistribution remain subject to the applicable vendor terms.
 
 [MIT](LICENSE)

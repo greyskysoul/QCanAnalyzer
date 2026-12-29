@@ -2,6 +2,7 @@
 #include "ui_sessionconfigdialog.h"
 #include "can/canmanager.h"
 #include "can/canconnection.h"
+#include "materialstyle.h"
 
 #include <QPushButton>
 #include <QMessageBox>
@@ -41,10 +42,8 @@ SessionConfigDialog::SessionConfigDialog(CanManager *canManager, QWidget *parent
     connect(ui->deviceCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SessionConfigDialog::onDeviceChanged);
 
-    ui->refreshBtn->setStyleSheet(
-        "QPushButton { background-color: #607d8b; color: white; font-weight: bold; "
-        "border-radius: 3px; padding: 4px 8px; }"
-        "QPushButton:hover { background-color: #455a64; }");
+    MaterialStyle::setButtonVariant(ui->refreshBtn, MaterialStyle::ButtonVariant::Outlined);
+    MaterialStyle::setButtonVariant(ui->dbcBrowseBtn, MaterialStyle::ButtonVariant::Outlined);
     connect(ui->refreshBtn, &QPushButton::clicked, this, &SessionConfigDialog::scanDevices);
 
     ui->baudCombo->addItems({"1M", "800K", "500K", "250K", "125K", "100K", "50K", "20K", "10K", "5K"});
@@ -69,19 +68,14 @@ SessionConfigDialog::SessionConfigDialog(CanManager *canManager, QWidget *parent
     ui->dataBaudCombo->setCurrentText(dataBaudRateString(CanDataBaudRate::BR_2M));
     ui->fdGroup->setVisible(false);
 
-    ui->statusLabel->setStyleSheet("color: #7f8c8d; font-size: 12px;");
+    ui->statusLabel->setStyleSheet("color: #5f6368; font-size: 12px;");
 
     ui->buttonBox->button(QDialogButtonBox::Ok)->setText(tr("创建会话"));
-    ui->buttonBox->button(QDialogButtonBox::Ok)->setStyleSheet(
-        "QPushButton { background-color: #3498db; color: white; font-weight: bold; "
-        "border-radius: 3px; padding: 4px 10px; }"
-        "QPushButton:hover { background-color: #2980b9; }"
-        "QPushButton:disabled { background-color: #bdc3c7; color: #95a5a6; }");
     ui->buttonBox->button(QDialogButtonBox::Cancel)->setText(tr("取消"));
-    ui->buttonBox->button(QDialogButtonBox::Cancel)->setStyleSheet(
-        "QPushButton { background-color: #607d8b; color: white; font-weight: bold; "
-        "border-radius: 3px; padding: 4px 10px; }"
-        "QPushButton:hover { background-color: #455a64; }");
+    MaterialStyle::setButtonVariant(ui->buttonBox->button(QDialogButtonBox::Ok),
+                                    MaterialStyle::ButtonVariant::Filled);
+    MaterialStyle::setButtonVariant(ui->buttonBox->button(QDialogButtonBox::Cancel),
+                                    MaterialStyle::ButtonVariant::Text);
 
     connect(ui->buttonBox, &QDialogButtonBox::accepted, this, [this]() {
         if (ui->deviceCombo->currentData().toInt() < 0) {

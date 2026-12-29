@@ -1,6 +1,7 @@
 #include "cansessionwidget.h"
 #include "dbcstatusicons.h"
 #include "framesignaldialog.h"
+#include "materialstyle.h"
 #include "ui_cansessionwidget.h"
 #include <QEvent>
 #include <QVBoxLayout>
@@ -62,24 +63,6 @@ public:
                    QIcon::Normal, QIcon::Off);
     }
 };
-
-QString buttonStyle(const char *background, const char *hover)
-{
-    return QStringLiteral(
-        "QPushButton { font-weight: bold; border-radius: 3px; padding: 4px 10px;"
-        " background-color: %1; color: white; }"
-        "QPushButton:hover { background-color: %2; }")
-        .arg(QString::fromLatin1(background), QString::fromLatin1(hover));
-}
-
-const char *const kGreen      = "#4CAF50";
-const char *const kGreenHover = "#45a049";
-const char *const kRed        = "#f44336";
-const char *const kRedHover   = "#d32f2f";
-const char *const kBlue       = "#2196F3";
-const char *const kBlueHover  = "#0b7dda";
-const char *const kGray       = "#607d8b";
-const char *const kGrayHover  = "#455a64";
 
 } // namespace
 
@@ -147,8 +130,8 @@ void CanSessionWidget::setupUi()
     ui->dataBaudLabel->setVisible(false);
     ui->dataBaudCombo->setVisible(false);
 
-    ui->connectBtn->setFixedWidth(qRound(70 * scale));
-    ui->connectBtn->setStyleSheet(buttonStyle(kGreen, kGreenHover));
+    ui->connectBtn->setMinimumWidth(qRound(70 * scale));
+    MaterialStyle::setButtonVariant(ui->connectBtn, MaterialStyle::ButtonVariant::Filled);
     // V2 的连接生命周期由共享 CanConnection 管理；视图不提供单独的硬件连接开关。
     ui->connectBtn->setVisible(false);
     ui->baudCombo->setEnabled(false);
@@ -179,12 +162,12 @@ void CanSessionWidget::setupUi()
     ui->rxTable->setIconSize(QSize(18, 18));
     ui->rxTable->setColumnHidden(ColDbc, true);
 
-    ui->saveBtn->setFixedWidth(qRound(55 * scale));
-    ui->saveBtn->setStyleSheet(buttonStyle(kGray, kGrayHover));
+    ui->saveBtn->setMinimumWidth(qRound(55 * scale));
+    MaterialStyle::setButtonVariant(ui->saveBtn, MaterialStyle::ButtonVariant::Outlined);
     connect(ui->saveBtn, &QPushButton::clicked, this, &CanSessionWidget::onSaveClicked);
 
-    ui->clearBtn->setFixedWidth(qRound(55 * scale));
-    ui->clearBtn->setStyleSheet(buttonStyle(kGray, kGrayHover));
+    ui->clearBtn->setMinimumWidth(qRound(55 * scale));
+    MaterialStyle::setButtonVariant(ui->clearBtn, MaterialStyle::ButtonVariant::Outlined);
     connect(ui->clearBtn, &QPushButton::clicked, this, &CanSessionWidget::onClearClicked);
 
     ui->sendIdEdit->setMaximumWidth(qRound(100 * scale));
@@ -231,8 +214,8 @@ void CanSessionWidget::setupUi()
     ui->sendFrameCountSpin->setValue(1);
     ui->sendFrameCountSpin->setFixedWidth(qRound(70 * scale));
 
-    ui->sendBtn->setFixedWidth(qRound(80 * scale));
-    ui->sendBtn->setStyleSheet(buttonStyle(kBlue, kBlueHover));
+    ui->sendBtn->setMinimumWidth(qRound(80 * scale));
+    MaterialStyle::setButtonVariant(ui->sendBtn, MaterialStyle::ButtonVariant::Filled);
     connect(ui->sendBtn, &QPushButton::clicked, this, &CanSessionWidget::onSendClicked);
 
     ui->splitter->setStretchFactor(0, 3);
@@ -244,9 +227,14 @@ void CanSessionWidget::setupUi()
             this, &CanSessionWidget::onDbcReloadClicked);
     connect(ui->dbcUnloadBtn, &QPushButton::clicked,
             this, &CanSessionWidget::onDbcUnloadClicked);
+    MaterialStyle::setButtonVariant(ui->dbcSelectBtn, MaterialStyle::ButtonVariant::Outlined);
+    MaterialStyle::setButtonVariant(ui->dbcReloadBtn, MaterialStyle::ButtonVariant::Outlined);
+    MaterialStyle::setButtonVariant(ui->dbcUnloadBtn, MaterialStyle::ButtonVariant::Text);
 
     ui->dbcDiagnosticsEdit->setVisible(false);
     ui->dbcDiagnosticsToggleBtn->setArrowType(Qt::RightArrow);
+    MaterialStyle::setButtonVariant(ui->dbcDiagnosticsToggleBtn,
+                                    MaterialStyle::ButtonVariant::Text);
     connect(ui->dbcDiagnosticsToggleBtn, &QToolButton::toggled,
             this, &CanSessionWidget::onDbcDiagnosticsToggled);
 
@@ -736,9 +724,10 @@ void CanSessionWidget::updateSendButtonState(bool sending)
     const qreal scale = QApplication::primaryScreen()->devicePixelRatio();
 
     ui->sendBtn->setText(sending ? tr("停止") : tr("发送"));
-    ui->sendBtn->setStyleSheet(sending ? buttonStyle(kRed, kRedHover)
-                                       : buttonStyle(kBlue, kBlueHover));
-    ui->sendBtn->setFixedWidth(qRound(80 * scale));
+    MaterialStyle::setButtonVariant(ui->sendBtn, sending
+                                                       ? MaterialStyle::ButtonVariant::Danger
+                                                       : MaterialStyle::ButtonVariant::Filled);
+    ui->sendBtn->setMinimumWidth(qRound(80 * scale));
 
     const bool editable = !sending;
     ui->sendIdEdit->setEnabled(editable);
@@ -963,7 +952,7 @@ void CanSessionWidget::updateDbcUi()
         ui->dbcReloadBtn->setEnabled(false);
         ui->dbcEmptyLabel->setText(
             tr("尚未加载 DBC\n\n选择 .dbc 文件后可查看定义与文件级诊断；raw 收发不受影响。"));
-        ui->dbcEmptyLabel->setStyleSheet("color:#607d8b;");
+        ui->dbcEmptyLabel->setStyleSheet("color:#5f6368;");
     }
 }
 
@@ -1386,7 +1375,7 @@ void CanSessionWidget::appendHistoryRow(int row, const CanMessage &msg,
         msg.direction == CanDirection::Rx ? QStringLiteral("Rx") : QStringLiteral("Tx"),
         Qt::AlignCenter);
     dirItem->setForeground(msg.direction == CanDirection::Rx
-                               ? QColor("#2196F3") : QColor("#4CAF50"));
+                               ? QColor("#039be5") : QColor("#4CAF50"));
     ui->dbcHistoryTable->setItem(row, HistDir, dirItem);
 
     QTableWidgetItem *idItem = makeItem(msg.idString(), Qt::AlignCenter);
@@ -1802,7 +1791,7 @@ void CanSessionWidget::addMessageToTable(const CanMessage &msg)
 
     auto *dirItem = new QTableWidgetItem(msg.direction == CanDirection::Rx ? "Rx" : "Tx");
     dirItem->setTextAlignment(Qt::AlignCenter);
-    dirItem->setForeground(msg.direction == CanDirection::Rx ? QColor("#2196F3") : QColor("#4CAF50"));
+    dirItem->setForeground(msg.direction == CanDirection::Rx ? QColor("#039be5") : QColor("#4CAF50"));
     ui->rxTable->setItem(row, ColDir, dirItem);
 
     auto *idItem = new QTableWidgetItem(msg.idString());

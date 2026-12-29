@@ -1,6 +1,7 @@
 #include "sessionmanagerdialog.h"
 #include "persistence/sessionmanager.h"
 #include "can/canmanager.h"
+#include "materialstyle.h"
 
 #include <QAbstractItemView>
 #include <QFileInfo>
@@ -81,7 +82,7 @@ SessionManagerDialog::SessionManagerDialog(SessionManager *manager, QWidget *par
 
     m_emptyLabel = new QLabel(tr("暂无历史会话记录。"), this);
     m_emptyLabel->setAlignment(Qt::AlignCenter);
-    m_emptyLabel->setStyleSheet(QStringLiteral("color:#607d8b;"));
+    m_emptyLabel->setStyleSheet(QStringLiteral("color:#5f6368;"));
     layout->addWidget(m_emptyLabel);
 
     auto *buttons = new QHBoxLayout();
@@ -93,6 +94,10 @@ SessionManagerDialog::SessionManagerDialog(SessionManager *manager, QWidget *par
     m_openButton->setObjectName(QStringLiteral("sessionManagerOpenBtn"));
     m_deleteButton->setObjectName(QStringLiteral("sessionManagerDeleteBtn"));
     m_closeButton->setObjectName(QStringLiteral("sessionManagerCloseBtn"));
+    MaterialStyle::setButtonVariant(m_newButton, MaterialStyle::ButtonVariant::Filled);
+    MaterialStyle::setButtonVariant(m_openButton, MaterialStyle::ButtonVariant::Outlined);
+    MaterialStyle::setButtonVariant(m_deleteButton, MaterialStyle::ButtonVariant::DangerText);
+    MaterialStyle::setButtonVariant(m_closeButton, MaterialStyle::ButtonVariant::Text);
     buttons->addWidget(m_newButton);
     buttons->addWidget(m_openButton);
     buttons->addWidget(m_deleteButton);

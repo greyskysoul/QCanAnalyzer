@@ -109,7 +109,7 @@ sudo ip link set up vcan0
 
 ![会话管理器](pic/session_manager.png)
 
-*截图使用仅调试构建包含的 MockCAN 虚拟适配器与演示数据。*
+*截图由仓库内的 [tools/ui-screenshots](tools/ui-screenshots/README.md) 工具使用仅调试构建包含的 MockCAN 虚拟适配器与演示数据生成。*
 
 ## 快速开始
 
@@ -130,20 +130,10 @@ sudo ip link set up vcan0
 ### 步骤
 
 ```bash
-# 1. 初始化 dbclib submodule (fork 分支 qcananalyzer-v2)
+# 1. 初始化依赖子模块 (dbclib / qhexedit2 / ADS，按主仓库固定的提交检出)
 git submodule update --init --recursive
 
-# 2. 克隆其余依赖库 (libs/ 不入库，必须手动准备)
-mkdir -p libs && cd libs
-git clone --depth 1 --branch 4.5.0 https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git
-git clone https://github.com/Simsys/qhexedit2.git
-git -C qhexedit2 checkout 5b6b9f3b64805ed3614b9d6960bc4e8209d068e7
-# 国内镜像: git clone https://gitee.com/czyt1988/Qt-Advanced-Docking-System.git
-cd ..
-```
-
-```bash
-# 3. 拉取 LFS 资源，并补齐 ADS 缺失的版本头文件 (qmake 构建必需)
+# 2. 拉取 LFS 资源，并补齐 ADS 缺失的版本头文件 (qmake 构建必需)
 git lfs pull
 cp ci/ads_version.h libs/Qt-Advanced-Docking-System/src/ads_version.h
 ```
@@ -230,9 +220,9 @@ QCanAnalyzer/
 │   ├── sessionconfigdialog.h/.cpp/.ui   # 新建会话对话框 (设备/通道/波特率/CAN-FD)
 │   └── cansessionwidget.h/.cpp/.ui     # CAN 会话面板 (收发/表格/软过滤/CSV导出)
 ├── pic/                       # 截图
-└── libs/
-    ├── Qt-Advanced-Docking-System/  # 停靠框架 (需自行克隆)
-    ├── qhexedit2/                   # 十六进制编辑器 (需自行克隆)
+└── libs/                            # 均为 git submodule
+    ├── Qt-Advanced-Docking-System/  # 停靠框架 (固定 tag 4.5.0)
+    ├── qhexedit2/                   # 十六进制编辑器 (固定提交 5b6b9f3)
     └── dbclib/                      # DBC 解析库 (git submodule，fork 分支 qcananalyzer-v2)
 ```
 
@@ -258,6 +248,6 @@ public:
 
 ## 许可证
 
-QCanAnalyzer 项目源代码采用 MIT 许可证。随包提供的 `PCANBasic.dll` 为 PEAK-System 厂商组件；`ControlCAN.dll` 和 `ControlCANFD.dll` 为 ZLG 厂商组件。上述 DLL 的知识产权归各自厂商所有，不属于本项目 MIT 许可证授权范围；其使用及再分发须遵循相应厂商条款。
+QCanAnalyzer 项目源代码采用 MIT 许可证。随包提供的 `PCANBasic.dll` 著作权为 © 2026 PEAK-System Technik GmbH；`ControlCAN.dll` 和 `ControlCANFD.dll` 的著作权为 © 珠海创芯科技有限公司。上述 DLL 的知识产权归各自厂商所有，不属于本项目 MIT 许可证授权范围；其使用及再分发须遵循相应厂商条款。
 
 [MIT](LICENSE)

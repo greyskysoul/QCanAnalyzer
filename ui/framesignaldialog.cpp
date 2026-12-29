@@ -1,5 +1,6 @@
 #include "framesignaldialog.h"
 #include "dbcstatusicons.h"
+#include "materialstyle.h"
 
 #include <QColor>
 #include <QFont>
@@ -108,7 +109,7 @@ void FrameSignalDialog::buildUi()
     m_emptyLabel->setAlignment(Qt::AlignCenter);
     m_emptyLabel->setWordWrap(true);
     m_emptyLabel->setTextFormat(Qt::RichText);
-    m_emptyLabel->setStyleSheet(QStringLiteral("color:#607d8b;"));
+    m_emptyLabel->setStyleSheet(QStringLiteral("color:#5f6368;"));
     QString emptyText =
         tr("该帧没有成功解出的信号。\nDBC 状态：%1 %2")
             .arg(statusIcon, statusTitle().toHtmlEscaped());
@@ -124,6 +125,7 @@ void FrameSignalDialog::buildUi()
     m_rawInfoToggle->setArrowType(Qt::RightArrow);
     m_rawInfoToggle->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     m_rawInfoToggle->setText(tr("CAN 帧原始信息"));
+    MaterialStyle::setButtonVariant(m_rawInfoToggle, MaterialStyle::ButtonVariant::Text);
     connect(m_rawInfoToggle, &QToolButton::toggled,
             this, &FrameSignalDialog::onRawInfoToggled);
     layout->addWidget(m_rawInfoToggle);

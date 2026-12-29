@@ -31,6 +31,8 @@ ui_*.h
 build/
 libs/*
 !libs/dbclib/
+!libs/qhexedit2/
+!libs/Qt-Advanced-Docking-System/
 *.pro.user
 qrc_*.cpp
 Thumbs.db

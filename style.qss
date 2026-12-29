@@ -1,5 +1,10 @@
 /* ═══════════════════════════════════════════════════════════════
-   QCanAnalyzer — 全局样式
+   QCanAnalyzer — Material 全局主题
+   重点色 (Primary): #039be5 (Light Blue 600)
+   色阶: hover #0288d1 / pressed #0277bd
+         container #e1f5fe / container-strong #b3e5fc / container-pressed #81d4fa
+         on-container #01579b
+   表面: #ffffff / #f4f7fb；文字: #202124 / #5f6368；描边: #c4c7c5
    ═══════════════════════════════════════════════════════════════ */
 
 /* ── QCheckBox ────────────────────────────────────────────────── */
@@ -27,20 +32,20 @@ QCheckBox::indicator:pressed {
 }
 
 QCheckBox::indicator:checked {
-    border-color: #1a73e8;
-    background-color: #1a73e8;
+    border-color: #039be5;
+    background-color: #039be5;
     image: url(:/resources/checkmark.svg);
 }
 
 QCheckBox::indicator:checked:hover {
-    border-color: #4285f4;
-    background-color: #4285f4;
+    border-color: #29b6f6;
+    background-color: #29b6f6;
     image: url(:/resources/checkmark.svg);
 }
 
 QCheckBox::indicator:checked:pressed {
-    border-color: #1765cc;
-    background-color: #1765cc;
+    border-color: #0277bd;
+    background-color: #0277bd;
     image: url(:/resources/checkmark.svg);
 }
 
@@ -55,74 +60,366 @@ QCheckBox::indicator:checked:disabled {
     image: url(:/resources/checkmark.svg);
 }
 
-/* Material-inspired baseline for the rest of the application */
+/* ── 文本输入类控件（Material outlined field） ───────────────── */
+QLineEdit, QSpinBox, QDoubleSpinBox, QDateEdit, QTimeEdit {
+    color: #202124;
+    background-color: #ffffff;
+    border: 1px solid #c4c7c5;
+    border-radius: 4px;
+    padding: 5px 10px;
+    selection-background-color: #039be5;
+    selection-color: #ffffff;
+}
+
+QSpinBox, QDoubleSpinBox, QDateEdit, QTimeEdit {
+    padding-right: 28px;
+}
+
+QLineEdit:hover, QSpinBox:hover, QDoubleSpinBox:hover,
+QDateEdit:hover, QTimeEdit:hover {
+    border-color: #5f6368;
+}
+
+QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus,
+QDateEdit:focus, QTimeEdit:focus {
+    border: 2px solid #039be5;
+    padding: 4px 9px;
+}
+
+QSpinBox:focus, QDoubleSpinBox:focus, QDateEdit:focus, QTimeEdit:focus {
+    padding-right: 27px;
+}
+
+QLineEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled,
+QDateEdit:disabled, QTimeEdit:disabled {
+    color: #9aa0a6;
+    background-color: #f1f3f4;
+    border-color: #e0e0e0;
+}
+
+QSpinBox::up-button, QSpinBox::down-button,
+QDoubleSpinBox::up-button, QDoubleSpinBox::down-button,
+QDateEdit::up-button, QDateEdit::down-button,
+QTimeEdit::up-button, QTimeEdit::down-button {
+    subcontrol-origin: border;
+    width: 24px;
+    height: 14px;
+    border: none;
+    background-color: transparent;
+}
+
+QSpinBox::up-button, QDoubleSpinBox::up-button,
+QDateEdit::up-button, QTimeEdit::up-button {
+    subcontrol-position: top right;
+    border-top-right-radius: 3px;
+}
+
+QSpinBox::down-button, QDoubleSpinBox::down-button,
+QDateEdit::down-button, QTimeEdit::down-button {
+    subcontrol-position: bottom right;
+    border-bottom-right-radius: 3px;
+}
+
+QSpinBox::up-button:hover, QSpinBox::down-button:hover,
+QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover,
+QDateEdit::up-button:hover, QDateEdit::down-button:hover,
+QTimeEdit::up-button:hover, QTimeEdit::down-button:hover {
+    background-color: #e1f5fe;
+}
+
+QSpinBox::up-button:pressed, QSpinBox::down-button:pressed,
+QDoubleSpinBox::up-button:pressed, QDoubleSpinBox::down-button:pressed,
+QDateEdit::up-button:pressed, QDateEdit::down-button:pressed,
+QTimeEdit::up-button:pressed, QTimeEdit::down-button:pressed {
+    background-color: #b3e5fc;
+}
+
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow,
+QDateEdit::up-arrow, QTimeEdit::up-arrow {
+    image: url(:/resources/chevron-up.svg);
+    width: 10px;
+    height: 10px;
+}
+
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow,
+QDateEdit::down-arrow, QTimeEdit::down-arrow {
+    image: url(:/resources/chevron-down.svg);
+    width: 10px;
+    height: 10px;
+}
+
+QSpinBox::up-arrow:disabled, QSpinBox::up-arrow:off,
+QDoubleSpinBox::up-arrow:disabled, QDoubleSpinBox::up-arrow:off,
+QDateEdit::up-arrow:disabled, QDateEdit::up-arrow:off,
+QTimeEdit::up-arrow:disabled, QTimeEdit::up-arrow:off {
+    image: url(:/resources/chevron-up-disabled.svg);
+}
+
+QSpinBox::down-arrow:disabled, QSpinBox::down-arrow:off,
+QDoubleSpinBox::down-arrow:disabled, QDoubleSpinBox::down-arrow:off,
+QDateEdit::down-arrow:disabled, QDateEdit::down-arrow:off,
+QTimeEdit::down-arrow:disabled, QTimeEdit::down-arrow:off {
+    image: url(:/resources/chevron-down-disabled.svg);
+}
+
+/* ── QComboBox（Material outlined dropdown） ─────────────────── */
+QComboBox {
+    color: #202124;
+    background-color: #ffffff;
+    border: 1px solid #c4c7c5;
+    border-radius: 4px;
+    padding: 5px 34px 5px 10px;
+    selection-background-color: #039be5;
+    selection-color: #ffffff;
+}
+
+QComboBox:hover {
+    border-color: #5f6368;
+}
+
+QComboBox:focus, QComboBox:on {
+    border: 2px solid #039be5;
+    padding: 4px 33px 4px 9px;
+}
+
+QComboBox:disabled {
+    color: #9aa0a6;
+    background-color: #f1f3f4;
+    border-color: #e0e0e0;
+}
+
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 32px;
+    border: none;
+    background-color: transparent;
+}
+
+QComboBox::down-arrow {
+    image: url(:/resources/chevron-down.svg);
+    width: 12px;
+    height: 12px;
+}
+
+QComboBox::down-arrow:disabled {
+    image: url(:/resources/chevron-down-disabled.svg);
+}
+
+QComboBox QAbstractItemView {
+    color: #202124;
+    background-color: #ffffff;
+    border: 1px solid #dadce0;
+    selection-background-color: #e1f5fe;
+    selection-color: #01579b;
+    outline: 0;
+}
+
+QComboBox QAbstractItemView::item {
+    min-height: 26px;
+}
+
+/* ── QPushButton（Material 3 按钮，变体由 materialVariant 属性选择） ─ */
+/* 默认：outlined，白底 + 重点色描边，保证浅色界面上的可读性 */
 QPushButton {
-    border-radius: 6px;
-    padding: 5px 12px;
+    color: #01579b;
+    background-color: #ffffff;
+    border: 1px solid #039be5;
+    border-radius: 14px;
+    padding: 5px 18px;
+    font-weight: 600;
+}
+
+QPushButton:hover {
+    background-color: #e1f5fe;
+    border-color: #0288d1;
+}
+
+QPushButton:pressed {
+    background-color: #b3e5fc;
+    border-color: #0277bd;
+}
+
+QPushButton:focus {
+    border-color: #01579b;
 }
 
 QPushButton:disabled {
     color: #9aa0a6;
+    background-color: #f5f5f5;
+    border-color: #e0e0e0;
 }
 
-QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit, QTimeEdit {
-    color: #202124;
-    background: #ffffff;
-    border: 1px solid #dadce0;
-    border-radius: 4px;
-    padding: 4px 8px;
-    selection-background-color: #1a73e8;
+/* filled：主操作 */
+QPushButton[materialVariant="filled"] {
+    color: #ffffff;
+    background-color: #039be5;
+    border: 1px solid transparent;
 }
 
-QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover,
-QDateEdit:hover, QTimeEdit:hover {
-    border-color: #9aa0a6;
+QPushButton[materialVariant="filled"]:hover {
+    background-color: #0288d1;
 }
 
-QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus,
-QDateEdit:focus, QTimeEdit:focus {
-    border: 1px solid #1a73e8;
+QPushButton[materialVariant="filled"]:pressed {
+    background-color: #0277bd;
 }
 
+QPushButton[materialVariant="filled"]:focus {
+    border-color: #01579b;
+}
+
+QPushButton[materialVariant="filled"]:disabled {
+    color: #9e9e9e;
+    background-color: #e0e0e0;
+    border-color: transparent;
+}
+
+/* text：低层级操作 */
+QPushButton[materialVariant="text"] {
+    color: #0277bd;
+    background-color: transparent;
+    border: 1px solid transparent;
+    padding: 5px 14px;
+}
+
+QPushButton[materialVariant="text"]:hover {
+    background-color: #e1f5fe;
+}
+
+QPushButton[materialVariant="text"]:pressed {
+    background-color: #b3e5fc;
+}
+
+QPushButton[materialVariant="text"]:focus {
+    border-color: #039be5;
+}
+
+QPushButton[materialVariant="text"]:disabled {
+    color: #9aa0a6;
+    background-color: transparent;
+}
+
+/* danger：危险操作（发送中变为“停止”） */
+QPushButton[materialVariant="danger"] {
+    color: #ffffff;
+    background-color: #d32f2f;
+    border: 1px solid transparent;
+}
+
+QPushButton[materialVariant="danger"]:hover {
+    background-color: #c62828;
+}
+
+QPushButton[materialVariant="danger"]:pressed {
+    background-color: #b71c1c;
+}
+
+QPushButton[materialVariant="danger"]:focus {
+    border-color: #8e0000;
+}
+
+QPushButton[materialVariant="danger"]:disabled {
+    color: #9e9e9e;
+    background-color: #e0e0e0;
+    border-color: transparent;
+}
+
+/* dangerText：危险文字操作（如删除历史记录） */
+QPushButton[materialVariant="dangerText"] {
+    color: #c62828;
+    background-color: transparent;
+    border: 1px solid transparent;
+    padding: 5px 14px;
+}
+
+QPushButton[materialVariant="dangerText"]:hover {
+    background-color: #fdecea;
+}
+
+QPushButton[materialVariant="dangerText"]:pressed {
+    background-color: #f9d7d5;
+}
+
+QPushButton[materialVariant="dangerText"]:focus {
+    border-color: #c62828;
+}
+
+QPushButton[materialVariant="dangerText"]:disabled {
+    color: #9aa0a6;
+    background-color: transparent;
+}
+
+/* QToolButton 只对显式声明变体的控件生效，避免影响 ADS 停靠栏按钮 */
+QToolButton[materialVariant="text"] {
+    color: #0277bd;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    padding: 4px 12px;
+    font-weight: 600;
+}
+
+QToolButton[materialVariant="text"]:hover {
+    background-color: #e1f5fe;
+}
+
+QToolButton[materialVariant="text"]:pressed,
+QToolButton[materialVariant="text"]:checked {
+    background-color: #b3e5fc;
+}
+
+QToolButton[materialVariant="text"]:focus {
+    border-color: #039be5;
+}
+
+QToolButton[materialVariant="text"]:disabled {
+    color: #9aa0a6;
+    background-color: transparent;
+}
+
+/* ── 表格 / 列表 / 文本区 ────────────────────────────────────── */
 QTableWidget, QTreeWidget, QListWidget, QTextEdit, QPlainTextEdit {
     color: #202124;
-    background: #ffffff;
+    background-color: #ffffff;
     alternate-background-color: #f8f9fa;
     gridline-color: #e8eaed;
-    selection-background-color: #d2e3fc;
+    selection-background-color: #b3e5fc;
     selection-color: #202124;
     border: 1px solid #dadce0;
 }
 
 QHeaderView::section {
     color: #5f6368;
-    background: #f8f9fa;
+    background-color: #f8f9fa;
     border: none;
     border-bottom: 1px solid #dadce0;
     padding: 6px 8px;
     font-weight: 600;
 }
 
+/* ── 选项卡 ──────────────────────────────────────────────────── */
 QTabWidget::pane {
-    background: #ffffff;
+    background-color: #ffffff;
     border: 1px solid #dadce0;
 }
 
 QTabBar::tab {
     color: #5f6368;
-    background: #f1f3f4;
+    background-color: #f1f3f4;
     border: 1px solid #dadce0;
     padding: 7px 14px;
 }
 
 QTabBar::tab:selected {
-    color: #1a73e8;
-    background: #ffffff;
+    color: #039be5;
+    background-color: #ffffff;
 }
 
+/* ── 菜单 / 提示 / 状态栏 ────────────────────────────────────── */
 QMenu {
     color: #202124;
-    background: #ffffff;
+    background-color: #ffffff;
     border: 1px solid #dadce0;
     padding: 5px 4px;
 }
@@ -134,13 +431,13 @@ QMenu::item {
 }
 
 QMenu::item:selected {
-    color: #174ea6;
-    background: #e8f0fe;
+    color: #01579b;
+    background-color: #e1f5fe;
 }
 
 QToolTip {
     color: #ffffff;
-    background: #3c4043;
+    background-color: #3c4043;
     border: none;
     border-radius: 4px;
     padding: 5px 8px;
@@ -148,6 +445,6 @@ QToolTip {
 
 QStatusBar {
     color: #5f6368;
-    background: #f8f9fa;
+    background-color: #f8f9fa;
     border-top: 1px solid #dadce0;
 }

@@ -3,6 +3,10 @@
         <file>icon.png</file>
         <file>style.qss</file>
         <file>resources/checkmark.svg</file>
+        <file>resources/chevron-down.svg</file>
+        <file>resources/chevron-down-disabled.svg</file>
+        <file>resources/chevron-up.svg</file>
+        <file>resources/chevron-up-disabled.svg</file>
         <file>resources/dbc_status/no_match.png</file>
         <file>resources/dbc_status/ok.png</file>
         <file>resources/dbc_status/partial.png</file>

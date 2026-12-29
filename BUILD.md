@@ -24,26 +24,16 @@
 - **MinGW 8.1+**（支持 C++17）或 Linux 下的 GCC
 - **Git + Git LFS**
 
-### 2. 克隆第三方依赖
+### 2. 初始化第三方依赖
 
-`libs/dbclib` 是 git submodule（fork: `greyskysoul/dbclib`，分支 `qcananalyzer-v2`），克隆主仓库后需初始化：
+`libs/dbclib`（fork: `greyskysoul/dbclib`，分支 `qcananalyzer-v2`）、`libs/qhexedit2` 和 `libs/Qt-Advanced-Docking-System` 都是 git submodule。克隆主仓库后执行：
 
 ```bash
 git submodule update --init --recursive
 ```
 
-`libs/` 下其余依赖仍被 `.gitignore` 忽略，必须手动准备：
-
-```bash
-mkdir -p libs && cd libs
-git clone --depth 1 --branch 4.5.0 https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git
-git clone https://github.com/Simsys/qhexedit2.git
-git -C qhexedit2 checkout 5b6b9f3b64805ed3614b9d6960bc4e8209d068e7
-cd ..
-```
-
-> ADS 必须用 tag **4.5.0**：`QCanAnalyzer.pro` 中的源文件清单是按该版本写死的，master 不匹配。qhexedit2 固定到提交 `5b6b9f3b64805ed3614b9d6960bc4e8209d068e7`，以保证可复现构建。
-> 若使用了其他位置的 ADS/qhexedit2，可用 `qmake "ADS_ROOT=/path" ...` 覆盖 `.pro` 中的默认路径。
+子模块由主仓库固定在 ADS tag **4.5.0**（提交 `87cffe5d`）和 qhexedit2 提交 `5b6b9f3b64805ed3614b9d6960bc4e8209d068e7`，以保证可复现构建。`QCanAnalyzer.pri` 中的 ADS 源文件清单按 4.5.0 写死，不要随意升级子模块。
+若使用了其他位置的 ADS/qhexedit2，可用 `qmake "ADS_ROOT=/path" ...` 覆盖 `.pri` 中的默认路径。
 
 ADS 4.5.0 的 `ads_version.h` 由上游 CMake 生成，qmake 构建下需手工提供：
 
@@ -115,7 +105,8 @@ QCanAnalyzer.exe  # Windows
 
 ```
 QCanAnalyzer/
-├── QCanAnalyzer.pro          # Qt 工程文件
+├── QCanAnalyzer.pro          # 主程序工程文件（入口与部署）
+├── QCanAnalyzer.pri          # 主程序与截图工具共用的源文件/资源清单
 ├── main.cpp                  # 入口
 ├── mainwindow.h / .cpp / .ui # 主窗口 (含 docking 框架)
 ├── can/
@@ -139,9 +130,11 @@ QCanAnalyzer/
 │   ├── welcomewidget.h/.cpp/.ui        # 欢迎页
 │   ├── sessionconfigdialog.h/.cpp/.ui   # 新建会话对话框
 │   └── cansessionwidget.h/.cpp/.ui     # CAN 会话面板 (收发/表格/软过滤/CSV导出)
-├── libs/                     # 需自行克隆，不入库
-│   ├── Qt-Advanced-Docking-System/  # tag 4.5.0
-│   ├── qhexedit2/                   # 发送区十六进制编辑器
+├── tools/
+│   └── ui-screenshots/       # UI 截图工程与运行脚本（见该目录 README）
+├── libs/                     # 均为 git submodule
+│   ├── Qt-Advanced-Docking-System/  # 停靠框架，固定 tag 4.5.0
+│   ├── qhexedit2/                   # 发送区十六进制编辑器，固定提交 5b6b9f3
 │   └── dbclib/                      # DBC 解析库（git submodule，fork 分支 qcananalyzer-v2）
 └── pic/                      # 截图
 ```

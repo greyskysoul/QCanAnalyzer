@@ -1,4 +1,5 @@
 #include "endpointresolutiondialog.h"
+#include "materialstyle.h"
 
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -64,6 +65,10 @@ EndpointResolutionDialog::EndpointResolutionDialog(
         QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     buttons->button(QDialogButtonBox::Ok)->setText(tr("应用"));
     buttons->button(QDialogButtonBox::Cancel)->setText(tr("取消"));
+    MaterialStyle::setButtonVariant(buttons->button(QDialogButtonBox::Ok),
+                                    MaterialStyle::ButtonVariant::Filled);
+    MaterialStyle::setButtonVariant(buttons->button(QDialogButtonBox::Cancel),
+                                    MaterialStyle::ButtonVariant::Text);
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     layout->addWidget(buttons);
