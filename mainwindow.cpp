@@ -1,8 +1,12 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "can/canmanager.h"
+#include "persistence/sessionmanager.h"
+#include "persistence/workspacefile.h"
 #include "ui/welcomewidget.h"
 #include "ui/sessionconfigdialog.h"
+#include "ui/persistencecontroller.h"
+#include "ui/sessionmanagerdialog.h"
 
 #include <DockManager.h>
 #include <DockWidget.h>
@@ -24,6 +28,10 @@
 #include <QLibraryInfo>
 #include <QDir>
 #include <QTimer>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QInputDialog>
+#include <QEvent>
 
 MainWindow::MainWindow(const QString &initialLang, QWidget *parent)
     : QMainWindow(parent)
@@ -60,11 +68,20 @@ MainWindow::MainWindow(const QString &initialLang, QWidget *parent)
     m_canManager = new CanManager(m_dockManager, this);
     connect(m_canManager, &CanManager::allSessionsClosed,
             this, &MainWindow::onAllSessionsClosed);
+    connect(m_canManager, &CanManager::sessionCreated,
+            this, &MainWindow::onSessionCreated);
+    connect(m_canManager, &CanManager::sessionClosing,
+            this, &MainWindow::onSessionClosing);
+
+    m_sessionManager = new SessionManager(SessionManager::defaultFilePath());
+    m_persistence = new PersistenceController(
+        m_canManager, m_dockManager, this, this);
+    QTimer::singleShot(0, this, &MainWindow::loadSessionHistory);
 
     setupMenuBar();
     setupStatusBar();
 
-    setWindowTitle(tr("QCanAnalyzer %1 - CAN Bus Debug Tool").arg(APP_VERSION));
+    updateWindowTitle();
     resize(1280, 800);
 
     showWelcomePage();
@@ -75,6 +92,8 @@ MainWindow::~MainWindow()
     // 先清理 CAN 管理器（关闭所有会话、停止定时器），再删除 UI
     delete m_canManager;
     m_canManager = nullptr;
+    delete m_sessionManager;
+    m_sessionManager = nullptr;
     delete ui;
 }
 
@@ -118,6 +137,33 @@ void MainWindow::setupMenuBar()
     newSessionAct->setShortcut(QKeySequence("Ctrl+N"));
     connect(newSessionAct, &QAction::triggered, this, &MainWindow::onNewSession);
     fileMenu->addAction(newSessionAct);
+
+    QAction *sessionManagerAct = new QAction(tr("会话管理器…"), this);
+    connect(sessionManagerAct, &QAction::triggered,
+            this, &MainWindow::onOpenSessionManager);
+    fileMenu->addAction(sessionManagerAct);
+
+    fileMenu->addSeparator();
+
+    QAction *openWorkspaceAct = new QAction(tr("打开工作区…"), this);
+    openWorkspaceAct->setShortcut(QKeySequence::Open);
+    connect(openWorkspaceAct, &QAction::triggered,
+            this, &MainWindow::onOpenWorkspace);
+    fileMenu->addAction(openWorkspaceAct);
+
+    QAction *saveWorkspaceAct = new QAction(tr("保存工作区"), this);
+    saveWorkspaceAct->setShortcut(QKeySequence::Save);
+    connect(saveWorkspaceAct, &QAction::triggered,
+            this, &MainWindow::onSaveWorkspace);
+    fileMenu->addAction(saveWorkspaceAct);
+
+    QAction *saveWorkspaceAsAct = new QAction(tr("工作区另存为…"), this);
+    saveWorkspaceAsAct->setShortcut(QKeySequence::SaveAs);
+    connect(saveWorkspaceAsAct, &QAction::triggered,
+            this, &MainWindow::onSaveWorkspaceAs);
+    fileMenu->addAction(saveWorkspaceAsAct);
+
+    fileMenu->addSeparator();
 
     QAction *closeAllAct = new QAction(tr("关闭所有会话"), this);
     connect(closeAllAct, &QAction::triggered, this, &MainWindow::onCloseAllSessions);
@@ -272,6 +318,10 @@ void MainWindow::onNewSession()
                          dbcError.isEmpty() ? tr("未知错误") : dbcError));
         }
     }
+    if (m_sessionManager) {
+        m_sessionManager->addOrUpdateRecord(
+            widget->viewConfig(), QDateTime::currentDateTime(), nullptr);
+    }
     if (m_canManager->sessionCount() == 1 && m_welcomeWidget)
         hideWelcomePage();
     statusBar()->showMessage(
@@ -343,6 +393,321 @@ void MainWindow::switchLanguage(const QString &lang)
         if (!m_canManager->hasSessions())
             statusBar()->showMessage(m_statusReadyMsg);
 
-        setWindowTitle(tr("QCanAnalyzer %1 - CAN Bus Debug Tool").arg(APP_VERSION));
+        updateWindowTitle();
     });
+}
+
+void MainWindow::updateWindowTitle()
+{
+    QString title = tr("QCanAnalyzer %1 - CAN Bus Debug Tool").arg(APP_VERSION);
+    if (!m_workspacePath.isEmpty())
+        title += tr(" - 工作区：%1").arg(QFileInfo(m_workspacePath).fileName());
+    setWindowTitle(title);
+}
+
+void MainWindow::loadSessionHistory()
+{
+    if (!m_sessionManager)
+        return;
+
+    const SessionManager::LoadResult result = m_sessionManager->load();
+    if (result.status == SessionManager::LoadStatus::Ok) {
+        if (result.migrated)
+            m_sessionManager->save();
+        return;
+    }
+    if (result.status == SessionManager::LoadStatus::NotFound)
+        return;
+
+    if (result.status == SessionManager::LoadStatus::ReadError) {
+        m_sessionManager->setPersistenceEnabled(false);
+        QMessageBox::warning(
+            this, tr("会话历史读取失败"),
+            tr("无法读取会话历史文件：\n%1\n\n%2\n\n本次运行不会修改该文件。")
+                .arg(QDir::toNativeSeparators(m_sessionManager->filePath()),
+                     result.error));
+        return;
+    }
+
+    const QStringList backups = m_sessionManager->compatibleBackups();
+    if (!backups.isEmpty()) {
+        bool ok = false;
+        const QString chosen = QInputDialog::getItem(
+            this, tr("会话历史版本不兼容"),
+            tr("会话历史文件由更新版本创建或无法转换：\n%1\n\n%2\n\n找到以下兼容备份，请选择要使用的备份（取消则不使用备份）：")
+                .arg(QDir::toNativeSeparators(m_sessionManager->filePath()),
+                     result.error),
+            backups, 0, false, &ok);
+        if (ok && !chosen.isEmpty()) {
+            QString error;
+            if (m_sessionManager->restoreFromBackup(chosen, &error)) {
+                statusBar()->showMessage(tr("已从兼容备份恢复会话历史"), 4000);
+            } else {
+                QMessageBox::warning(
+                    this, tr("恢复会话历史失败"),
+                    error.isEmpty() ? tr("未知错误") : error);
+            }
+            return;
+        }
+    }
+
+    const auto reply = QMessageBox::question(
+        this, tr("会话历史文件不兼容"),
+        tr("无法加载会话历史文件：\n%1\n\n%2\n\n是否先备份原文件，再新建空的会话历史？\n选择“否”将保留原文件，并在本次运行中禁用会话历史写入。")
+            .arg(QDir::toNativeSeparators(m_sessionManager->filePath()),
+                 result.error),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+    if (reply == QMessageBox::Yes) {
+        QString backupPath;
+        QString error;
+        if (m_sessionManager->backupAndReset(&backupPath, &error)) {
+            statusBar()->showMessage(
+                tr("已备份原会话历史并新建：%1")
+                    .arg(QDir::toNativeSeparators(backupPath)),
+                5000);
+        } else {
+            QMessageBox::warning(
+                this, tr("会话历史备份失败"),
+                error.isEmpty() ? tr("未知错误") : error);
+            m_sessionManager->setPersistenceEnabled(false);
+        }
+    } else {
+        m_sessionManager->setPersistenceEnabled(false);
+        statusBar()->showMessage(tr("会话历史写入已禁用（原文件未修改）"), 5000);
+    }
+}
+
+void MainWindow::onSessionCreated(int sessionId)
+{
+    if (!m_sessionManager || !m_canManager)
+        return;
+    CanSessionWidget *widget = m_canManager->session(sessionId);
+    if (!widget)
+        return;
+    QString error;
+    if (!m_sessionManager->addOrUpdateRecord(
+            widget->viewConfig(), QDateTime::currentDateTime(), &error)
+        && !error.isEmpty()) {
+        statusBar()->showMessage(tr("会话历史保存失败：%1").arg(error), 5000);
+    }
+}
+
+void MainWindow::onSessionClosing(int sessionId, const SessionViewConfig &config)
+{
+    Q_UNUSED(sessionId);
+    if (!m_sessionManager)
+        return;
+    QString error;
+    if (!m_sessionManager->updateRecordConfig(config, &error) && !error.isEmpty())
+        statusBar()->showMessage(tr("会话历史保存失败：%1").arg(error), 5000);
+}
+
+void MainWindow::onOpenWorkspace()
+{
+    const QString startDirectory = m_workspacePath.isEmpty()
+        ? QDir::homePath() : QFileInfo(m_workspacePath).absolutePath();
+    const QString filePath = QFileDialog::getOpenFileName(
+        this, tr("打开工作区"), startDirectory,
+        tr("QCanAnalyzer 工作区 (*.json);;所有文件 (*)"));
+    if (filePath.isEmpty())
+        return;
+    openWorkspaceFile(filePath);
+}
+
+void MainWindow::onSaveWorkspace()
+{
+    if (m_workspacePath.isEmpty()) {
+        onSaveWorkspaceAs();
+        return;
+    }
+    QString error;
+    if (!saveWorkspaceTo(m_workspacePath, &error)) {
+        QMessageBox::warning(this, tr("保存工作区失败"),
+                             error.isEmpty() ? tr("未知错误") : error);
+    }
+}
+
+void MainWindow::onSaveWorkspaceAs()
+{
+    const QString startDirectory = m_workspacePath.isEmpty()
+        ? QDir::homePath() : QFileInfo(m_workspacePath).absolutePath();
+    QString filePath = QFileDialog::getSaveFileName(
+        this, tr("保存工作区"),
+        QDir(startDirectory).filePath(QStringLiteral("workspace.json")),
+        tr("QCanAnalyzer 工作区 (*.json);;所有文件 (*)"));
+    if (filePath.isEmpty())
+        return;
+    if (QFileInfo(filePath).suffix().isEmpty())
+        filePath += QStringLiteral(".json");
+    QString error;
+    if (!saveWorkspaceTo(filePath, &error)) {
+        QMessageBox::warning(this, tr("保存工作区失败"),
+                             error.isEmpty() ? tr("未知错误") : error);
+    }
+}
+
+bool MainWindow::saveWorkspaceTo(const QString &filePath, QString *error)
+{
+    if (!m_persistence) {
+        if (error)
+            *error = tr("持久化模块未初始化");
+        return false;
+    }
+
+    WorkspaceData data;
+    data.views = m_persistence->currentViewConfigs();
+    data.dockStateXml = QString::fromUtf8(m_persistence->saveDockState());
+
+    QString localError;
+    if (!WorkspaceFile::save(filePath, data, &localError)) {
+        if (error)
+            *error = localError;
+        return false;
+    }
+
+    m_workspacePath = QFileInfo(filePath).absoluteFilePath();
+    updateWindowTitle();
+    statusBar()->showMessage(
+        tr("工作区已保存：%1").arg(QDir::toNativeSeparators(m_workspacePath)), 4000);
+    return true;
+}
+
+bool MainWindow::openWorkspaceFile(const QString &filePath)
+{
+    if (!m_persistence || !m_canManager)
+        return false;
+
+    const WorkspaceFile::LoadResult result = WorkspaceFile::load(filePath);
+    if (result.status == WorkspaceFile::LoadStatus::NotFound
+        || result.status == WorkspaceFile::LoadStatus::ReadError) {
+        QMessageBox::warning(
+            this, tr("无法打开工作区"),
+            result.error.isEmpty() ? tr("文件不存在或无法读取") : result.error);
+        return false;
+    }
+    if (result.status == WorkspaceFile::LoadStatus::Incompatible) {
+        const QStringList backups =
+            WorkspaceFile::compatibleBackups(QFileInfo(filePath).absolutePath());
+        if (!backups.isEmpty()) {
+            bool ok = false;
+            const QString chosen = QInputDialog::getItem(
+                this, tr("工作区版本不兼容"),
+                tr("无法加载工作区文件：\n%1\n\n%2\n\n找到以下兼容备份，请选择要使用的备份（取消则不使用备份）：")
+                    .arg(QDir::toNativeSeparators(filePath), result.error),
+                backups, 0, false, &ok);
+            if (ok && !chosen.isEmpty())
+                return openWorkspaceFile(chosen);
+        }
+        QMessageBox::warning(
+            this, tr("无法打开工作区"),
+            tr("无法加载工作区文件：\n%1\n\n%2\n\n原文件未被修改。")
+                .arg(QDir::toNativeSeparators(filePath), result.error));
+        return false;
+    }
+
+    QVector<SessionViewConfig> configs = result.data.views;
+    if (!m_persistence->preflightEndpoints(&configs))
+        return false;
+
+    if (m_canManager->hasSessions()) {
+        const auto reply = QMessageBox::question(
+            this, tr("打开工作区"),
+            tr("打开工作区将关闭当前 %1 个会话，并恢复工作区中的 %2 个会话。是否继续？")
+                .arg(m_canManager->sessionCount())
+                .arg(configs.size()),
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (reply != QMessageBox::Yes)
+            return false;
+    }
+
+    const QList<CanSessionWidget *> sessions = m_canManager->sessions();
+    for (CanSessionWidget *session : sessions)
+        m_canManager->closeSession(session->sessionId());
+    // 让旧视图与 dock 立即完成延迟销毁，避免与随后的布局恢复互相干扰。
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+
+    const QByteArray dockState = result.data.dockStateXml.toUtf8();
+    const PersistenceController::RestoreReport report =
+        m_persistence->restoreViews(configs, dockState);
+    if (m_sessionManager) {
+        const QList<CanSessionWidget *> restoredSessions = m_canManager->sessions();
+        for (CanSessionWidget *session : restoredSessions) {
+            m_sessionManager->addOrUpdateRecord(
+                session->viewConfig(), QDateTime::currentDateTime(), nullptr);
+        }
+    }
+    if (report.restored > 0)
+        hideWelcomePage();
+    else
+        showWelcomePage();
+
+    if (!report.errors.isEmpty()) {
+        QMessageBox::warning(this, tr("工作区恢复提示"),
+                             report.errors.join(QStringLiteral("\n\n")));
+    }
+
+    m_workspacePath = QFileInfo(filePath).absoluteFilePath();
+    updateWindowTitle();
+    statusBar()->showMessage(
+        tr("已打开工作区：%1（恢复 %2 个会话，跳过 %3 个）")
+            .arg(QFileInfo(filePath).fileName())
+            .arg(report.restored)
+            .arg(report.skipped),
+        5000);
+    return true;
+}
+
+void MainWindow::onOpenSessionManager()
+{
+    if (!m_sessionManager)
+        return;
+    SessionManagerDialog dialog(m_sessionManager, this);
+    const int result = dialog.exec();
+    if (result == SessionManagerDialog::NewSessionAction) {
+        onNewSession();
+        return;
+    }
+    if (result == SessionManagerDialog::OpenRecordAction)
+        openSessionRecord(dialog.selectedRecordId());
+}
+
+void MainWindow::openSessionRecord(const QString &recordId)
+{
+    if (!m_sessionManager || !m_persistence || !m_canManager)
+        return;
+    const SessionRecord *record = m_sessionManager->findRecord(recordId);
+    if (!record)
+        return;
+
+    SessionViewConfig config = record->config;
+    config.viewId = record->id;
+    if (CanSessionWidget *existing = m_canManager->sessionByViewId(config.viewId)) {
+        m_canManager->activateSession(existing->sessionId());
+        m_sessionManager->addOrUpdateRecord(
+            existing->viewConfig(), QDateTime::currentDateTime(), nullptr);
+        return;
+    }
+
+    QVector<SessionViewConfig> configs{config};
+    if (!m_persistence->preflightEndpoints(&configs) || configs.isEmpty())
+        return;
+
+    const PersistenceController::RestoreReport report =
+        m_persistence->restoreViews(configs);
+    if (report.restored > 0)
+        hideWelcomePage();
+    if (!report.errors.isEmpty()) {
+        QMessageBox::warning(this, tr("打开会话提示"),
+                             report.errors.join(QStringLiteral("\n\n")));
+    } else if (report.restored > 0) {
+        statusBar()->showMessage(tr("已打开历史会话"), 4000);
+    }
+
+    if (!configs.isEmpty()) {
+        if (CanSessionWidget *widget =
+                m_canManager->sessionByViewId(configs.first().viewId)) {
+            m_sessionManager->addOrUpdateRecord(
+                widget->viewConfig(), QDateTime::currentDateTime(), nullptr);
+        }
+    }
 }

@@ -2,18 +2,6 @@
 #include "ui_sessionconfigdialog.h"
 #include "can/canmanager.h"
 #include "can/canconnection.h"
-#ifndef Q_OS_LINUX
-#include "can/pcanadapter.h"
-#include "can/gsusbadapter.h"
-#endif
-#include "can/zcanfdadapter.h"
-#ifndef Q_OS_LINUX
-#include "can/zcanadapter.h"
-#endif
-#include "can/socketcanadapter.h"
-#ifdef QT_DEBUG
-#include "can/mockcanadapter.h"
-#endif
 
 #include <QPushButton>
 #include <QMessageBox>
@@ -192,51 +180,7 @@ void SessionConfigDialog::scanDevices()
     }
 
     int adapterType = ui->adapterCombo->currentData().toInt();
-    QList<CanDeviceInfo> devices;
-
-    switch (static_cast<CanAdapterType>(adapterType)) {
-#ifndef Q_OS_LINUX
-    case CanAdapterType::PCAN: {
-        PcanAdapter adapter;
-        devices = adapter.scanDevices();
-        break;
-    }
-    case CanAdapterType::GsUsb: {
-        GsUsbAdapter adapter;
-        devices = adapter.scanDevices();
-        break;
-    }
-#endif
-    case CanAdapterType::ZCANFD: {
-        ZcanFdAdapter adapter;
-        devices = adapter.scanDevices();
-        break;
-    }
-#ifndef Q_OS_LINUX
-    case CanAdapterType::ZCAN: {
-        ZcanAdapter adapter;
-        devices = adapter.scanDevices();
-        break;
-    }
-#endif
-#ifdef Q_OS_LINUX
-    case CanAdapterType::SocketCAN: {
-        SocketCanAdapter adapter;
-        devices = adapter.scanDevices();
-        break;
-    }
-#endif
-#ifdef QT_DEBUG
-    case CanAdapterType::MockCan: {
-        MockCanAdapter adapter;
-        devices = adapter.scanDevices();
-        break;
-    }
-#endif
-    default:
-        // 当前平台不提供该适配器
-        break;
-    }
+    QList<CanDeviceInfo> devices = CanManager::scanDevices(adapterType);
 
     // ZCAN/ZCANFD 在其设备已有活动连接时会从扫描结果中剔除该设备。为了让
     // 同一 endpoint 能继续创建订阅视图，把当前由我们持有的共享连接补回列表。

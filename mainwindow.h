@@ -1,6 +1,8 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
+#include "can/sessionviewconfig.h"
+
 #include <QMainWindow>
 #include <QTranslator>
 
@@ -13,6 +15,8 @@ class QActionGroup;
 namespace ads { class CDockManager; }
 class CanManager;
 class WelcomeWidget;
+class SessionManager;
+class PersistenceController;
 
 class MainWindow : public QMainWindow
 {
@@ -26,6 +30,13 @@ private slots:
     void onNewSession();
     void onCloseAllSessions();
     void onAllSessionsClosed();
+    void onOpenSessionManager();
+    void onOpenWorkspace();
+    void onSaveWorkspace();
+    void onSaveWorkspaceAs();
+    void onSessionCreated(int sessionId);
+    void onSessionClosing(int sessionId, const SessionViewConfig &config);
+    void loadSessionHistory();
 
 private:
     void setupMenuBar();
@@ -35,12 +46,19 @@ private:
     void initLanguage(const QString &lang);
     void switchLanguage(const QString &lang);
     void tileDockAreas(Qt::Orientation orientation);
+    bool openWorkspaceFile(const QString &filePath);
+    bool saveWorkspaceTo(const QString &filePath, QString *error = nullptr);
+    void openSessionRecord(const QString &recordId);
+    void updateWindowTitle();
 
     Ui::MainWindow *ui;
     QStackedWidget *m_stack = nullptr;
     ads::CDockManager *m_dockManager = nullptr;
     CanManager *m_canManager = nullptr;
     WelcomeWidget *m_welcomeWidget = nullptr;
+    SessionManager *m_sessionManager = nullptr;
+    PersistenceController *m_persistence = nullptr;
+    QString m_workspacePath;
 
     QString      m_currentLang;
     QTranslator *m_appTranslator = nullptr;

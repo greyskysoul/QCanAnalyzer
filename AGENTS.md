@@ -29,7 +29,7 @@ mingw32-make -j        # Windows/MinGW；Linux 用 make -j$(nproc)
 
 ## 回归测试
 
-三个独立子工程（均不在 `QCanAnalyzer.pro` 内），在 qmake 影子目录构建：
+四个独立子工程（均不在 `QCanAnalyzer.pro` 内），在 qmake 影子目录构建：
 
 ```bash
 # 共享连接：同一 endpoint 只 open 一次、订阅、冲突与 TX 分发
@@ -43,11 +43,15 @@ qmake CONFIG+=release ../../tests/dbc_core_test.pro && mingw32-make -j
 # 会话视图：DBC 列显示、原子切换、失败保留旧库、历史分批重算
 qmake CONFIG+=release ../../tests/session_dbc_test.pro && mingw32-make -j
 QT_QPA_PLATFORM=offscreen ./session_dbc_test.exe   # Windows 上 exe 直接在构建目录
+
+# 持久化：工作区/SessionManager JSON、相对/绝对 DBC 路径、版本兼容与备份
+qmake CONFIG+=release ../../tests/persistence_test.pro && mingw32-make -j
+./persistence_test.exe
 ```
 
 - fixture 在 `tests/fixtures/`；测试 .pro 通过 `DBC_FIXTURE_DIR` 指向它，并把 `libs/dbclib` 源码直接编入。
 - 会话视图测试无需硬件，使用测试内 `FakeAdapter`；它依赖 Qt Widgets，Windows 建议设 `QT_QPA_PLATFORM=offscreen` 避免弹窗（会打印找不到字体的警告，不影响检查）。
-- 阶段 5 基线：`dbc_core_test` 119 项、`session_dbc_test` 209 项、`connection_core_test` 76 项均 0 失败。改 DBC 语义后先跑这三组，再跑完整应用 Release 构建。
+- 持久化基线：`dbc_core_test` 119 项、`session_dbc_test` 230 项、`connection_core_test` 76 项、`persistence_test` 116 项均 0 失败。改 DBC 语义或持久化格式后先跑这四组，再跑完整应用 Release 构建。
 
 ## 架构
 
@@ -99,8 +103,8 @@ MainWindow (QStackedWidget: 欢迎页 / CDockManager)
 1. `can/<name>adapter.h/.cpp` — 继承 `CanInterface`，实现 6 个纯虚函数；`open(channel, baud, dataBaud)` 中 `dataBaud == CanDataBaudRate::None` 表示经典 CAN。`scanDevices()` 填 `CanDeviceInfo` 时按复合编码写 `channel`。
 2. `can/caninterface.h` — 在 `CanAdapterType` 追加枚举值（`MockCan` 之前）。
 3. `QCanAnalyzer.pro` — 加入 `SOURCES`/`HEADERS`；平台专属代码放进对应的 `win32` / `unix:!macx` 块。
-4. `ui/sessionconfigdialog.cpp` — 适配器下拉框 `addItem()` + `scanDevices()` 的 switch（按类型创建栈上临时适配器，只调 `scanDevices`）。
-5. `can/canmanager.cpp` — `createAdapter()` 工厂 switch（共享连接创建适配器）。
+4. `ui/sessionconfigdialog.cpp` — 适配器下拉框 `addItem()`（显示名与 `CanAdapterType`）。
+5. `can/canmanager.cpp` — `createAdapter()` 工厂 switch（共享连接创建适配器）、`scanDevices()` switch（按类型创建栈上临时适配器扫描）和 `supportedAdapterTypes()`。
 6. `can/canmanager.cpp` — `defaultDeviceName()` 的 switch（默认标题/设备身份；`xxxAdapter::channelName(channel)`）。
 
 ## 热点文件
@@ -114,7 +118,12 @@ MainWindow (QStackedWidget: 欢迎页 / CDockManager)
 | `can/canmanager.cpp` | 视图 / dock 标签组生命周期、共享连接获取/释放、创建视图和默认标题 |
 | `can/canconnection.h` / `can/canconnectionmanager.h` | 共享连接所有权、订阅、健康检查、endpoint 复用与参数冲突处理 |
 | `dbc/dbcdatabase.h/.cpp` | DBC 加载、自建 ID+帧格式索引、位提取、mux、四态与诊断；不依赖库内解码状态 |
-| `ui/sessionconfigdialog.cpp` | 新建会话对话框；全项目唯一做设备扫描的 UI |
+| `persistence/persistenceutil.h/.cpp` | 视图 JSON 编解码、schema 头校验、备份命名与读写工具 |
+| `persistence/workspacefile.h/.cpp` / `persistence/sessionmanager.h/.cpp` | 工作区 JSON（相对/绝对 DBC 路径、dock 布局）与会话历史 JSON（记录、兼容备份恢复） |
+| `ui/persistencecontroller.cpp` | 工作区/历史恢复流程：endpoint 预检替换、DBC 重定位、视图恢复与布局恢复 |
+| `ui/sessionmanagerdialog.cpp` / `ui/endpointresolutiondialog.cpp` | 会话管理器与 endpoint 替换选择对话框（代码构建 UI） |
+| `mainwindow.cpp` | 文件菜单工作区/会话管理入口、SessionManager 自动记录与启动兼容处理 |
+| `ui/sessionconfigdialog.cpp` | 新建会话对话框；适配器下拉框与 `CanManager::scanDevices()` 调用 |
 | `main.cpp` | 高 DPI、Fusion 主题、`--lang` 参数、加载全局 qss |
 
 ## 已知设计问题（待修）
@@ -123,17 +132,21 @@ MainWindow (QStackedWidget: 欢迎页 / CDockManager)
 
 ## V2 实现进度与已确认设计
 
-> 共享连接核心、会话视图绑定、创建视图复用已有连接与独立标题、DBC 生命周期与 raw 四态、DBC 实时信号监视/历史消息/raw→DBC 导航已实现（阶段 2/3/4/5）；其余未标注条目仍是设计基线，不得写成当前已实现能力。完整需求、架构、验收标准和待讨论事项见 [doc/PROJECT_DESIGN.md](doc/PROJECT_DESIGN.md)。
+> 共享连接核心、会话视图绑定、创建视图复用已有连接与独立标题、DBC 生命周期与 raw 四态、DBC 实时信号监视/历史消息/raw→DBC 导航、工作区与 SessionManager 持久化已实现（阶段 2/3/4/5 + 持久化）；其余未标注条目仍是设计基线，不得写成当前已实现能力。完整需求、架构、验收标准和待讨论事项见 [doc/PROJECT_DESIGN.md](doc/PROJECT_DESIGN.md)。
 
 - **不内置 DBC 编辑器**；提供 DBC 文件解析和实时信号监视。解析库为 git submodule [`greyskysoul/dbclib`](https://github.com/greyskysoul/dbclib) 的 `qcananalyzer-v2` 分支（固定提交 `c255613`）；应用层 `dbc/dbcdatabase` 已实现加载/索引/校验/位提取/四态，Linux/GCC CI 实测仍待完成。
 - **DBC 生命周期（已实现）**：新建会话时可选 DBC；视图内 DBC 页可选择/替换/重新加载/卸载；未加载时只显示文件选择区与引导，加载失败保留旧库（首次失败不激活，可重试）。
 - **DBC 实时信号监视（已实现，阶段 5）**：DBC 页按 message → signal 树展示所有定义信号（报文分组默认折叠），支持按报文 ID、报文名、信号名搜索；显示物理值/单位/原始值/枚举/最近更新时间和 `未收到`/`实时`/`陈旧`（2 秒未更新）状态。监视状态由 100ms 定时器批量刷新 dirty 行，不给每帧全量刷新。加载/切换/卸载 DBC 会重置监视值，历史行重算不回填实时值。
 - **历史消息列表（已实现）**：DBC 页底部历史表与视图 raw 表同源（同一 `m_rowRecords`，上限 5000，最新在底部），每条被该视图过滤器接受的 RX/TX 帧一行；切换 DBC 时按批次同步重算解析状态。
 - **帧信号详情与导航（已实现）**：双击 raw 帧或历史消息打开非模态 `FrameSignalDialog`（`ui/framesignaldialog.cpp`），只列出成功解出的信号，含物理值/单位/枚举/原始值/位定义，CAN 帧原始信息在默认折叠的可展开区域；双击详情信号会清空信号搜索、切到 DBC 页、展开分组并定位/短暂高亮目标信号。`?`/`×` 帧没有可导航信号，`!` 帧只能导航实际解出的信号。
+- **工作区持久化（已实现）**：文件菜单提供打开/保存/另存工作区；JSON（`QCanAnalyzer.Workspace`，schemaVersion 1）保存各视图 `SessionViewConfig`（endpoint/连接参数、标题、过滤、通道使能、autoScroll、DBC 分栏尺寸）与 ADS `dockStateXml`；不保存 raw 历史或实时信号值。工作区内 DBC 保存相对路径，外部保存绝对路径；视图以稳定 `viewId` 映射 dock objectName（`sessionDock-<viewId>`）恢复布局。
+- **SessionManager（已实现）**：应用配置目录下独立 `session-manager.json`（`QCanAnalyzer.SessionManager`，schemaVersion 1），自动记录新建/恢复的会话配置并在视图关闭时更新；文件菜单“会话管理器…”支持新建会话、打开记录（复用运行中同 id 视图或按配置恢复）与删除记录。DBC 路径始终绝对。
+- **版本/备份策略（已实现）**：两类 JSON 写 `schemaVersion`/`createdByVersion`；遇到无法转换或由更新版本创建的文件不修改原文件，只搜索本应用生成且可加载的备份并提示选择；拒绝使用备份后询问是否先备份再新建（选择否即本次运行禁用写入）。保存工作区覆盖无法转换的旧文件前也会先备份。备份名为 `<原文件名>.backup-v<版本>-<yyyyMMdd-HHmmss>[-N].json`，仅可用 `Persistence::isBackupFileName()` 识别的文件名参与搜索。当前只有 schemaVersion 1，迁移函数按版本预留。
+- **恢复交互（已实现）**：打开工作区前按引用适配器扫描 endpoint（不可用时补扫其他支持的适配器并纳入运行中的共享连接），不可用项用 `EndpointResolutionDialog` 逐项选择替换或跳过；缺失 DBC 提示重定位或跳过该 DBC；创建失败的视图收集错误后统一提示。`ui/persistencecontroller.cpp` 负责上述流程，`EndpointResolutionDialog`/`SessionManagerDialog` 为代码构建 UI。
 - 生效 DBC 时，raw 帧表显示四态结果：`?` 无匹配报文定义、`✓` 完整成功、`×` 结构解码失败、`!` 部分解析/警告（已实现，含 tooltip/颜色/可访问文本、隐藏列与分批重算）。匹配键包括 CAN ID 与标准/扩展格式。未知枚举值、超出物理范围和 checksum/CRC 不应误报为结构解码失败；DBC 通常不定义任意校验算法。
 - **目标会话是视图，不再拥有底层适配器（已实现）**：一个物理接口/通道由共享连接对象只打开一次，多个会话视图订阅同一帧流；过滤器、DBC、raw 表和信号状态仍是每个视图独立的。
 - 关闭单个视图只解除订阅；最后一个视图关闭时才关闭接口（已实现）。物理连接参数（波特率、CAN-FD 等）由共享连接统一持有，不得被某个视图静默改写。
 - 新建视图可设置独立的 dock 标签标题；默认标题应可区分同一设备上的多个视图（已实现）。
 - 多视图 RX/TX 分发须避免重复打开设备和重复显示发送回显；实时解码/UI 刷新应批量或限频，不能简单复制每帧 `QTableWidget::insertRow()` 到所有视图。
 
-共享连接所有权和订阅生命周期已经抽离；后续不要在视图中重新引入 adapter 的 `open()/close()` 或重复创建适配器。DBC 生命周期、诊断、raw 四态、实时信号监视/历史消息/raw→DBC 导航已实现，不要重复实现或绕开 `DbcDatabase`；工作区与 SessionManager 尚未实现。
+共享连接所有权和订阅生命周期已经抽离；后续不要在视图中重新引入 adapter 的 `open()/close()` 或重复创建适配器。DBC 生命周期、诊断、raw 四态、实时信号监视/历史消息/raw→DBC 导航、工作区与 SessionManager 持久化已实现，不要重复实现或绕开 `DbcDatabase`/`Persistence` 层；剩余主要是阶段 6 压力/跨平台回归。

@@ -15,6 +15,7 @@
 #include <DockWidget.h>
 #include <DockAreaWidget.h>
 #include <QDebug>
+#include <QUuid>
 
 namespace {
 
@@ -51,6 +52,95 @@ CanManager::CanManager(ads::CDockManager *dockManager, QObject *parent)
     , m_dockManager(dockManager)
     , m_connectionManager(new CanConnectionManager(this))
 {
+}
+
+QList<int> CanManager::supportedAdapterTypes()
+{
+    QList<int> types;
+#ifndef Q_OS_LINUX
+    types << static_cast<int>(CanAdapterType::PCAN)
+          << static_cast<int>(CanAdapterType::GsUsb);
+#else
+    types << static_cast<int>(CanAdapterType::SocketCAN);
+#endif
+    types << static_cast<int>(CanAdapterType::ZCANFD);
+#ifndef Q_OS_LINUX
+    types << static_cast<int>(CanAdapterType::ZCAN);
+#endif
+#ifdef QT_DEBUG
+    types << static_cast<int>(CanAdapterType::MockCan);
+#endif
+    return types;
+}
+
+QList<CanDeviceInfo> CanManager::scanDevices(int adapterType)
+{
+    switch (static_cast<CanAdapterType>(adapterType)) {
+#ifndef Q_OS_LINUX
+    case CanAdapterType::PCAN: {
+        PcanAdapter adapter;
+        return adapter.scanDevices();
+    }
+    case CanAdapterType::GsUsb: {
+        GsUsbAdapter adapter;
+        return adapter.scanDevices();
+    }
+#endif
+    case CanAdapterType::ZCANFD: {
+        ZcanFdAdapter adapter;
+        return adapter.scanDevices();
+    }
+#ifndef Q_OS_LINUX
+    case CanAdapterType::ZCAN: {
+        ZcanAdapter adapter;
+        return adapter.scanDevices();
+    }
+#endif
+#ifdef Q_OS_LINUX
+    case CanAdapterType::SocketCAN: {
+        SocketCanAdapter adapter;
+        return adapter.scanDevices();
+    }
+#endif
+#ifdef QT_DEBUG
+    case CanAdapterType::MockCan: {
+        MockCanAdapter adapter;
+        return adapter.scanDevices();
+    }
+#endif
+    default:
+        return {};
+    }
+}
+
+QString CanManager::adapterTypeName(int adapterType)
+{
+    switch (static_cast<CanAdapterType>(adapterType)) {
+#ifndef Q_OS_LINUX
+    case CanAdapterType::PCAN:  return QStringLiteral("PCAN");
+    case CanAdapterType::GsUsb: return QStringLiteral("gs_usb");
+#endif
+    case CanAdapterType::ZCANFD: return QStringLiteral("ZCANFD");
+#ifndef Q_OS_LINUX
+    case CanAdapterType::ZCAN:  return QStringLiteral("ZCAN");
+#endif
+#ifdef Q_OS_LINUX
+    case CanAdapterType::SocketCAN: return QStringLiteral("SocketCAN");
+#endif
+#ifdef QT_DEBUG
+    case CanAdapterType::MockCan: return QStringLiteral("MockCAN");
+#endif
+    default: return tr("未知适配器 (%1)").arg(adapterType);
+    }
+}
+
+QString CanManager::endpointDisplayName(const CanEndpointKey &endpoint)
+{
+    const QString adapter = adapterTypeName(endpoint.adapterType);
+    const QString device = endpoint.deviceId.isEmpty()
+        ? defaultDeviceName(endpoint.adapterType, endpoint.channel)
+        : endpoint.deviceId;
+    return tr("%1 · %2（通道 %3）").arg(adapter, device).arg(endpoint.channel);
 }
 
 CanManager::~CanManager()
@@ -124,7 +214,8 @@ CanSessionWidget *CanManager::createSession(int channel, CanBaudRate baud,
                                             const QString &deviceName,
                                             CanDataBaudRate dataBaud,
                                             const QString &viewTitle,
-                                            QString *error)
+                                            QString *error,
+                                            const QString &viewId)
 {
     if (error) error->clear();
 
@@ -142,6 +233,14 @@ CanSessionWidget *CanManager::createSession(int channel, CanBaudRate baud,
 
     int id = m_nextSessionId++;
     auto *widget = new CanSessionWidget(id);
+    if (!viewId.trimmed().isEmpty())
+        widget->setViewId(viewId);
+    for (CanSessionWidget *existingWidget : m_sessions) {
+        if (existingWidget->viewId() == widget->viewId()) {
+            widget->setViewId(QUuid::createUuid().toString(QUuid::WithoutBraces));
+            break;
+        }
+    }
     QString title = viewTitle.trimmed();
     if (title.isEmpty())
         title = defaultViewTitle(endpoint, devName);
@@ -158,6 +257,8 @@ CanSessionWidget *CanManager::createSession(int channel, CanBaudRate baud,
     m_sessions[id] = widget;
 
     auto *dockWidget = new ads::CDockWidget(m_dockManager, title);
+    dockWidget->setObjectName(
+        QStringLiteral("sessionDock-%1").arg(widget->viewId()));
     dockWidget->setWidget(widget);
     dockWidget->setFeature(ads::CDockWidget::DockWidgetClosable, true);
     dockWidget->setFeature(ads::CDockWidget::DockWidgetMovable, true);
@@ -220,7 +321,9 @@ void CanManager::closeSession(int sessionId)
     m_closingSessions.insert(sessionId);
 
     if (m_sessions.contains(sessionId)) {
-        CanSessionWidget *w = m_sessions.take(sessionId);
+        CanSessionWidget *w = m_sessions.value(sessionId);
+        emit sessionClosing(sessionId, w->viewConfig());
+        m_sessions.remove(sessionId);
         // 先解除该视图的订阅；最后一个订阅者离开时共享连接才关闭适配器。
         if (CanConnection *conn = w->connection())
             m_connectionManager->release(conn, w);
@@ -243,6 +346,31 @@ void CanManager::closeSession(int sessionId)
 QList<CanSessionWidget*> CanManager::sessions() const
 {
     return m_sessions.values();
+}
+
+CanSessionWidget *CanManager::session(int sessionId) const
+{
+    return m_sessions.value(sessionId, nullptr);
+}
+
+CanSessionWidget *CanManager::sessionByViewId(const QString &viewId) const
+{
+    for (CanSessionWidget *widget : m_sessions) {
+        if (widget->viewId() == viewId)
+            return widget;
+    }
+    return nullptr;
+}
+
+void CanManager::activateSession(int sessionId)
+{
+    ads::CDockWidget *dockWidget = m_dockWidgets.value(sessionId, nullptr);
+    if (!dockWidget)
+        return;
+    dockWidget->toggleView(true);
+    dockWidget->raise();
+    if (QWidget *content = dockWidget->widget())
+        content->setFocus();
 }
 
 int CanManager::sessionCount() const

@@ -121,9 +121,15 @@ SOURCES += \
     can/canconnection.cpp \
     can/canconnectionmanager.cpp \
     dbc/dbcdatabase.cpp \
+    persistence/persistenceutil.cpp \
+    persistence/workspacefile.cpp \
+    persistence/sessionmanager.cpp \
     can/zcanfdadapter.cpp \
     ui/cansessionwidget.cpp \
     ui/framesignaldialog.cpp \
+    ui/persistencecontroller.cpp \
+    ui/endpointresolutiondialog.cpp \
+    ui/sessionmanagerdialog.cpp \
     ui/welcomewidget.cpp \
     ui/sessionconfigdialog.cpp \
     $$QHEXEDIT_ROOT/qhexedit.cpp \
@@ -139,10 +145,17 @@ HEADERS += \
     can/canconnection.h \
     can/canconnectionmanager.h \
     can/canmanager.h \
+    can/sessionviewconfig.h \
     can/zcanfdadapter.h \
     dbc/dbcdatabase.h \
+    persistence/persistenceutil.h \
+    persistence/workspacefile.h \
+    persistence/sessionmanager.h \
     ui/cansessionwidget.h \
     ui/framesignaldialog.h \
+    ui/persistencecontroller.h \
+    ui/endpointresolutiondialog.h \
+    ui/sessionmanagerdialog.h \
     ui/welcomewidget.h \
     ui/sessionconfigdialog.h \
     $$QHEXEDIT_ROOT/qhexedit.h \

@@ -66,12 +66,22 @@
 <context>
     <name>CanManager</name>
     <message>
-        <location filename="can/canmanager.cpp" line="+116"/>
+        <location filename="can/canmanager.cpp" line="+133"/>
+        <source>未知适配器 (%1)</source>
+        <translation>Unknown adapter (%1)</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>%1 · %2（通道 %3）</source>
+        <translation>%1 · %2 (channel %3)</translation>
+    </message>
+    <message>
+        <location line="+63"/>
         <source>%1 视图 %2</source>
         <translation>%1 view %2</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+24"/>
         <source>该设备已由其他视图使用不同的连接参数，请先关闭该设备的全部视图后再重新创建</source>
         <translation>This device is used by other views with different connection parameters. Close all views for this device before creating it again.</translation>
     </message>
@@ -95,7 +105,7 @@
     </message>
     <message>
         <location line="+7"/>
-        <location filename="ui/cansessionwidget.cpp" line="+1797"/>
+        <location filename="ui/cansessionwidget.cpp" line="+1857"/>
         <source>波特率:</source>
         <translation>Baud Rate:</translation>
     </message>
@@ -116,7 +126,7 @@
     </message>
     <message>
         <location line="+13"/>
-        <location filename="ui/cansessionwidget.cpp" line="-1299"/>
+        <location filename="ui/cansessionwidget.cpp" line="-1302"/>
         <source>未连接</source>
         <translation>Disconnected</translation>
     </message>
@@ -285,8 +295,8 @@ Multiple conditions separated by comma</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location filename="ui/cansessionwidget.cpp" line="-310"/>
-        <location line="+478"/>
+        <location filename="ui/cansessionwidget.cpp" line="-364"/>
+        <location line="+535"/>
         <source> ms</source>
         <translation> ms</translation>
     </message>
@@ -416,64 +426,64 @@ Multiple conditions separated by comma</translation>
         <translation type="vanished">Details</translation>
     </message>
     <message>
-        <location filename="ui/cansessionwidget.cpp" line="-497"/>
+        <location filename="ui/cansessionwidget.cpp" line="-500"/>
         <source>⚠ %1</source>
         <translation>⚠ %1</translation>
     </message>
     <message>
-        <location line="-299"/>
-        <location line="+508"/>
+        <location line="-353"/>
+        <location line="+565"/>
         <source>标准数据帧</source>
         <translation>Standard Data Frame</translation>
     </message>
     <message>
-        <location line="-507"/>
-        <location line="+508"/>
+        <location line="-564"/>
+        <location line="+565"/>
         <source>扩展数据帧</source>
         <translation>Extended Data Frame</translation>
     </message>
     <message>
-        <location line="-507"/>
-        <location line="+508"/>
+        <location line="-564"/>
+        <location line="+565"/>
         <source>远程帧</source>
         <translation>Remote Frame</translation>
     </message>
     <message>
-        <location line="-475"/>
-        <location line="+478"/>
+        <location line="-532"/>
+        <location line="+535"/>
         <source>最快</source>
         <translation>Fastest</translation>
     </message>
     <message>
-        <location line="-368"/>
-        <location line="+374"/>
+        <location line="-425"/>
+        <location line="+431"/>
         <source>SocketCAN (请用 ip link 命令设置波特率)</source>
         <translation>SocketCAN (use ip link to set baud rate)</translation>
     </message>
     <message>
-        <location line="-297"/>
+        <location line="-354"/>
         <source>没有可重新加载的 DBC 文件</source>
         <translation>There is no DBC file to reload.</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+108"/>
         <location line="+91"/>
         <source>CH%1</source>
         <translation>CH%1</translation>
     </message>
     <message>
         <location line="-59"/>
-        <location line="+223"/>
+        <location line="+226"/>
         <source>⚠ 设备已断开</source>
         <translation>⚠ Device Disconnected</translation>
     </message>
     <message>
-        <location line="-190"/>
+        <location line="-193"/>
         <source>● 已连接</source>
         <translation>● Connected</translation>
     </message>
     <message>
-        <location line="+274"/>
+        <location line="+277"/>
         <source>选择 DBC 文件</source>
         <translation>Select DBC File</translation>
     </message>
@@ -759,12 +769,12 @@ Message: %1</translation>
         <translation type="vanished">Disconnect</translation>
     </message>
     <message>
-        <location line="-994"/>
+        <location line="-997"/>
         <source>通道 %1</source>
         <translation>Channel %1</translation>
     </message>
     <message>
-        <location line="+108"/>
+        <location line="+111"/>
         <source>停止</source>
         <translation>Stop</translation>
     </message>
@@ -968,6 +978,49 @@ Message: %1</translation>
     </message>
 </context>
 <context>
+    <name>EndpointResolutionDialog</name>
+    <message>
+        <location filename="ui/endpointresolutiondialog.cpp" line="+19"/>
+        <source>端点替换</source>
+        <translation>Endpoint Replacement</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>以下保存的 endpoint 当前不可用。请为每个端点选择替换为当前可用的 endpoint，或跳过恢复对应会话：</source>
+        <translation>The following saved endpoints are currently unavailable. For each endpoint, choose a currently available replacement or skip restoring its sessions:</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>当前没有检测到可用的 endpoint，只能跳过恢复这些会话。</source>
+        <translation>No available endpoints were detected; the affected sessions can only be skipped.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>受影响会话：%1</source>
+        <translation>Affected sessions: %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>、</source>
+        <translation>, </translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>跳过恢复这些会话</source>
+        <translation>Skip restoring these sessions</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>应用</source>
+        <translation>Apply</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>取消</source>
+        <translation>Cancel</translation>
+    </message>
+</context>
+<context>
     <name>FrameSignalDialog</name>
     <message>
         <location filename="ui/framesignaldialog.cpp" line="+23"/>
@@ -1150,13 +1203,12 @@ DBC status: %1 %2</translation>
         <translation>QCanAnalyzer</translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="+67"/>
-        <location line="+279"/>
+        <location filename="mainwindow.cpp" line="+402"/>
         <source>QCanAnalyzer %1 - CAN Bus Debug Tool</source>
         <translation>QCanAnalyzer %1 - CAN Bus Debug Tool</translation>
     </message>
     <message>
-        <location line="-231"/>
+        <location line="-268"/>
         <source>文件(&amp;F)</source>
         <translation>&amp;File</translation>
     </message>
@@ -1167,6 +1219,27 @@ DBC status: %1 %2</translation>
     </message>
     <message>
         <location line="+5"/>
+        <source>会话管理器…</source>
+        <translation>Session Manager…</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>打开工作区…</source>
+        <translation>Open Workspace…</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location line="+381"/>
+        <source>保存工作区</source>
+        <translation>Save Workspace</translation>
+    </message>
+    <message>
+        <location line="-375"/>
+        <source>工作区另存为…</source>
+        <translation>Save Workspace As…</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>关闭所有会话</source>
         <translation>Close All Sessions</translation>
     </message>
@@ -1232,12 +1305,12 @@ DBC status: %1 %2</translation>
     </message>
     <message>
         <location line="+19"/>
-        <location line="+136"/>
+        <location line="+140"/>
         <source>就绪  —  按 Ctrl+N 新建 CAN 会话</source>
         <translation>Ready  —  Press Ctrl+N to create a CAN session</translation>
     </message>
     <message>
-        <location line="-84"/>
+        <location line="-88"/>
         <source>创建会话失败</source>
         <translation>Failed to create session</translation>
     </message>
@@ -1272,11 +1345,15 @@ Choose another file or retry from the DBC tab.</translation>
     </message>
     <message>
         <location line="+2"/>
+        <location line="+130"/>
+        <location line="+23"/>
+        <location line="+55"/>
+        <location line="+19"/>
         <source>未知错误</source>
         <translation>Unknown error</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="-217"/>
         <source>已创建会话 — 当前共 %1 个会话</source>
         <translation>Session created — %1 session(s) active</translation>
     </message>
@@ -1284,6 +1361,203 @@ Choose another file or retry from the DBC tab.</translation>
         <location line="+8"/>
         <source>所有会话已关闭</source>
         <translation>All sessions closed</translation>
+    </message>
+    <message>
+        <location line="+68"/>
+        <source> - 工作区：%1</source>
+        <translation> - Workspace: %1</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>会话历史读取失败</source>
+        <translation>Failed to Read Session History</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>无法读取会话历史文件：
+%1
+
+%2
+
+本次运行不会修改该文件。</source>
+        <translation>Unable to read the session history file:
+%1
+
+%2
+
+The file will not be modified during this run.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>会话历史版本不兼容</source>
+        <translation>Incompatible Session History Version</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>会话历史文件由更新版本创建或无法转换：
+%1
+
+%2
+
+找到以下兼容备份，请选择要使用的备份（取消则不使用备份）：</source>
+        <translation>The session history file was created by a newer version or cannot be converted:
+%1
+
+%2
+
+The following compatible backups were found. Choose one to use (Cancel to not use a backup):</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>已从兼容备份恢复会话历史</source>
+        <translation>Session history restored from a compatible backup</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>恢复会话历史失败</source>
+        <translation>Failed to Restore Session History</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>会话历史文件不兼容</source>
+        <translation>Session History File Incompatible</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>无法加载会话历史文件：
+%1
+
+%2
+
+是否先备份原文件，再新建空的会话历史？
+选择“否”将保留原文件，并在本次运行中禁用会话历史写入。</source>
+        <translation>Unable to load the session history file:
+%1
+
+%2
+
+Back up the original file and create a new empty session history?
+Choosing No keeps the original file and disables session history writes for this run.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>已备份原会话历史并新建：%1</source>
+        <translation>Original session history backed up and recreated: %1</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>会话历史备份失败</source>
+        <translation>Session History Backup Failed</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>会话历史写入已禁用（原文件未修改）</source>
+        <translation>Session history writes are disabled (original file not modified)</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <location line="+11"/>
+        <source>会话历史保存失败：%1</source>
+        <translation>Failed to save session history: %1</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+104"/>
+        <source>打开工作区</source>
+        <translation>Open Workspace</translation>
+    </message>
+    <message>
+        <location line="-103"/>
+        <location line="+26"/>
+        <source>QCanAnalyzer 工作区 (*.json);;所有文件 (*)</source>
+        <translation>QCanAnalyzer Workspace (*.json);;All Files (*)</translation>
+    </message>
+    <message>
+        <location line="-12"/>
+        <location line="+19"/>
+        <source>保存工作区失败</source>
+        <translation>Failed to Save Workspace</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>持久化模块未初始化</source>
+        <translation>Persistence module is not initialized</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>工作区已保存：%1</source>
+        <translation>Workspace saved: %1</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <location line="+18"/>
+        <source>无法打开工作区</source>
+        <translation>Unable to Open Workspace</translation>
+    </message>
+    <message>
+        <location line="-17"/>
+        <source>文件不存在或无法读取</source>
+        <translation>The file does not exist or cannot be read</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>工作区版本不兼容</source>
+        <translation>Incompatible Workspace Version</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>无法加载工作区文件：
+%1
+
+%2
+
+找到以下兼容备份，请选择要使用的备份（取消则不使用备份）：</source>
+        <translation>Unable to load the workspace file:
+%1
+
+%2
+
+The following compatible backups were found. Choose one to use (Cancel to not use a backup):</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>无法加载工作区文件：
+%1
+
+%2
+
+原文件未被修改。</source>
+        <translation>Unable to load the workspace file:
+%1
+
+%2
+
+The original file was not modified.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>打开工作区将关闭当前 %1 个会话，并恢复工作区中的 %2 个会话。是否继续？</source>
+        <translation>Opening the workspace will close the current %1 sessions and restore %2 sessions from the workspace. Continue?</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>工作区恢复提示</source>
+        <translation>Workspace Restore Notes</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>已打开工作区：%1（恢复 %2 个会话，跳过 %3 个）</source>
+        <translation>Workspace opened: %1 (%2 sessions restored, %3 skipped)</translation>
+    </message>
+    <message>
+        <location line="+48"/>
+        <source>打开会话提示</source>
+        <translation>Open Session Notes</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>已打开历史会话</source>
+        <translation>Historical session opened</translation>
     </message>
 </context>
 <context>
@@ -1302,6 +1576,174 @@ Choose another file or retry from the DBC tab.</translation>
         <location line="+1"/>
         <source>虚拟 CAN 通道 %1 (仅 Debug)</source>
         <translation>Virtual CAN Channel %1 (Debug Only)</translation>
+    </message>
+</context>
+<context>
+    <name>Persistence</name>
+    <message>
+        <location filename="persistence/persistenceutil.cpp" line="+98"/>
+        <source>文件不存在：%1</source>
+        <translation>File does not exist: %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>无法读取文件：%1（%2）</source>
+        <translation>Unable to read file: %1 (%2)</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>JSON 解析失败：%1（偏移 %2）</source>
+        <translation>JSON parse failed: %1 (offset %2)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>JSON 根节点不是对象</source>
+        <translation>JSON root is not an object</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>无法创建目录：%1</source>
+        <translation>Unable to create directory: %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>无法写入文件：%1（%2）</source>
+        <translation>Unable to write file: %1 (%2)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>写入文件失败：%1（%2）</source>
+        <translation>Failed to write file: %1 (%2)</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>文件格式不匹配：期望 %1，实际 %2</source>
+        <translation>File format mismatch: expected %1, got %2</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(缺失)</source>
+        <translation>(missing)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>缺少有效的 schemaVersion</source>
+        <translation>Missing valid schemaVersion</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>文件由更新版本创建（schemaVersion %1，当前支持 %2）</source>
+        <translation>File was created by a newer version (schemaVersion %1, currently supported %2)</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>缺少 createdByVersion</source>
+        <translation>Missing createdByVersion</translation>
+    </message>
+    <message>
+        <location line="+54"/>
+        <source>内部错误：视图配置输出为空</source>
+        <translation>Internal error: view config output is null</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>缺少 endpoint 对象</source>
+        <translation>Missing endpoint object</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>endpoint 的 adapterType/channel 无效</source>
+        <translation>Invalid endpoint adapterType/channel</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>缺少 connection 对象</source>
+        <translation>Missing connection object</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>无法识别的仲裁域波特率：%1</source>
+        <translation>Unrecognized arbitration baud rate: %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>无法识别的数据域波特率：%1</source>
+        <translation>Unrecognized data baud rate: %1</translation>
+    </message>
+    <message>
+        <location line="+53"/>
+        <source>要备份的文件不存在：%1</source>
+        <translation>File to back up does not exist: %1</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>无法生成备份文件：%1</source>
+        <translation>Unable to create backup file: %1</translation>
+    </message>
+</context>
+<context>
+    <name>PersistenceController</name>
+    <message>
+        <location filename="ui/persistencecontroller.cpp" line="+171"/>
+        <source>无法恢复会话“%1”：%2</source>
+        <translation>Unable to restore session "%1": %2</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+13"/>
+        <source>未知错误</source>
+        <translation>Unknown error</translation>
+    </message>
+    <message>
+        <location line="-2"/>
+        <source>会话“%1”的 DBC 加载失败：%2</source>
+        <translation>DBC failed to load for session "%1": %2</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>工作区布局恢复失败，已使用默认布局</source>
+        <translation>Unable to restore workspace layout; using the default layout</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <source>(未命名会话)</source>
+        <translation>(Unnamed session)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>DBC 文件不存在</source>
+        <translation>DBC File Not Found</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>无法找到会话“%1”使用的 DBC 文件：
+%2
+
+是否重新定位该文件？</source>
+        <translation>Unable to find the DBC file used by session "%1":
+%2
+
+Relocate the file?</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>重新定位…</source>
+        <translation>Relocate…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>跳过该 DBC</source>
+        <translation>Skip This DBC</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>重新定位 DBC 文件</source>
+        <translation>Relocate DBC File</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>DBC 文件 (*.dbc);;所有文件 (*)</source>
+        <translation>DBC Files (*.dbc);;All Files (*)</translation>
     </message>
 </context>
 <context>
@@ -1356,7 +1798,7 @@ Choose another file or retry from the DBC tab.</translation>
     </message>
     <message>
         <location line="+15"/>
-        <location filename="ui/sessionconfigdialog.cpp" line="+314"/>
+        <location filename="ui/sessionconfigdialog.cpp" line="+258"/>
         <location line="+14"/>
         <source>波特率:</source>
         <translation>Baud Rate:</translation>
@@ -1397,7 +1839,7 @@ Choose another file or retry from the DBC tab.</translation>
         <translation>Browse…</translation>
     </message>
     <message>
-        <location filename="ui/sessionconfigdialog.cpp" line="-281"/>
+        <location filename="ui/sessionconfigdialog.cpp" line="-237"/>
         <source>MockCAN (虚拟调试)</source>
         <translation>MockCAN (Virtual Debug)</translation>
     </message>
@@ -1413,18 +1855,18 @@ Choose another file or retry from the DBC tab.</translation>
     </message>
     <message>
         <location line="+13"/>
-        <location line="+238"/>
+        <location line="+194"/>
         <source>创建会话</source>
         <translation>Create Session</translation>
     </message>
     <message>
-        <location line="-232"/>
-        <location line="+233"/>
+        <location line="-188"/>
+        <location line="+189"/>
         <source>取消</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location line="-225"/>
+        <location line="-181"/>
         <source>提示</source>
         <translation>Info</translation>
     </message>
@@ -1461,7 +1903,7 @@ Choose another file or retry from the DBC tab.</translation>
         <translation>, </translation>
     </message>
     <message>
-        <location line="+94"/>
+        <location line="+50"/>
         <source>使用中</source>
         <translation>In use</translation>
     </message>
@@ -1504,6 +1946,129 @@ Close all ZCAN sessions to get the latest device list.</translation>
         <location line="+16"/>
         <source>仲裁域波特率:</source>
         <translation>Arbitration Baud Rate:</translation>
+    </message>
+</context>
+<context>
+    <name>SessionManager</name>
+    <message>
+        <location filename="persistence/sessionmanager.cpp" line="+29"/>
+        <source>不支持从 schemaVersion %1 迁移到 %2</source>
+        <translation>Migration from schemaVersion %1 to %2 is not supported</translation>
+    </message>
+    <message>
+        <location line="+90"/>
+        <source>会话历史缺少 records 数组</source>
+        <translation>Session history is missing the records array</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>会话历史第 %1 条记录不是对象</source>
+        <translation>Session history record %1 is not an object</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>会话历史第 %1 条记录无效：%2</source>
+        <translation>Session history record %1 is invalid: %2</translation>
+    </message>
+    <message>
+        <location line="+101"/>
+        <source>备份文件不存在：%1</source>
+        <translation>Backup file does not exist: %1</translation>
+    </message>
+    <message>
+        <location line="+55"/>
+        <source>会话配置缺少 viewId</source>
+        <translation>Session config is missing viewId</translation>
+    </message>
+</context>
+<context>
+    <name>SessionManagerDialog</name>
+    <message>
+        <location filename="ui/sessionmanagerdialog.cpp" line="+42"/>
+        <source>会话管理器</source>
+        <translation>Session Manager</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>这里保存历史打开过的会话配置（不含 CAN 帧历史）。可新建会话、重新打开历史会话或删除记录。</source>
+        <translation>Session configurations opened previously are stored here (not CAN frame history). You can create a new session, reopen a historical session, or delete a record.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>会话历史写入当前已禁用：配置文件不可写或版本不兼容。</source>
+        <translation>Session history writes are currently disabled: the config file is not writable or its version is incompatible.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>标题</source>
+        <translation>Title</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>设备</source>
+        <translation>Device</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>连接参数</source>
+        <translation>Connection</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>DBC</source>
+        <translation>DBC</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>最近打开</source>
+        <translation>Last Opened</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>暂无历史会话记录。</source>
+        <translation>No session history records yet.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>新建会话…</source>
+        <translation>New Session…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>打开</source>
+        <translation>Open</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>删除</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>关闭</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <location line="+116"/>
+        <source>删除会话记录</source>
+        <translation>Delete Session Record</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>确定要删除历史会话记录“%1”吗？
+仅删除历史记录，不会关闭当前已打开的会话。</source>
+        <translation>Delete the historical session record "%1"?
+This only deletes the history record and does not close any open session.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>删除会话记录失败</source>
+        <translation>Failed to Delete Session Record</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>未知错误</source>
+        <translation>Unknown error</translation>
     </message>
 </context>
 <context>
@@ -1555,6 +2120,29 @@ Close all ZCAN sessions to get the latest device list.</translation>
         <location line="+7"/>
         <source>提示: 按 Ctrl+N 快速新建会话</source>
         <translation>Tip: Press Ctrl+N to quickly create a session</translation>
+    </message>
+</context>
+<context>
+    <name>WorkspaceFile</name>
+    <message>
+        <location filename="persistence/workspacefile.cpp" line="+31"/>
+        <source>不支持从 schemaVersion %1 迁移到 %2</source>
+        <translation>Migration from schemaVersion %1 to %2 is not supported</translation>
+    </message>
+    <message>
+        <location line="+86"/>
+        <source>工作区缺少 views 数组</source>
+        <translation>Workspace is missing the views array</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>工作区第 %1 个视图不是对象</source>
+        <translation>Workspace view %1 is not an object</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>工作区第 %1 个视图配置无效：%2</source>
+        <translation>Workspace view %1 config is invalid: %2</translation>
     </message>
 </context>
 <context>

@@ -8,6 +8,7 @@
 #include <QScrollBar>
 #include <QApplication>
 #include <QScreen>
+#include <QSignalBlocker>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QDir>
@@ -19,6 +20,7 @@
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 #include <QToolButton>
+#include <QUuid>
 #include "qhexedit.h"
 
 namespace {
@@ -71,6 +73,7 @@ CanSessionWidget::CanSessionWidget(int sessionId, QWidget *parent)
             this, &CanSessionWidget::clearDbcHighlight);
 
     m_monotonic.start();
+    m_viewId = QUuid::createUuid().toString(QUuid::WithoutBraces);
 
     ui->setupUi(this);
     setupUi();
@@ -399,6 +402,60 @@ void CanSessionWidget::setViewTitle(const QString &title)
     setWindowTitle(title);
 }
 
+void CanSessionWidget::setViewId(const QString &viewId)
+{
+    const QString trimmed = viewId.trimmed();
+    if (!trimmed.isEmpty())
+        m_viewId = trimmed;
+}
+
+SessionViewConfig CanSessionWidget::viewConfig() const
+{
+    SessionViewConfig config;
+    config.viewId = m_viewId;
+    config.endpoint = m_endpoint;
+    config.params = m_params;
+    config.viewTitle = m_viewTitle;
+    config.dbcPath = activeDbcPath();
+    config.autoScroll = ui->autoScrollChk->isChecked();
+    config.filter.passAll = ui->filterPassChk->isChecked();
+    config.filter.idText = ui->filterIdEdit->text();
+    config.filter.channelEnabled = m_channelEnabled;
+    for (const QCheckBox *chk : m_channelChks) {
+        bool ok = false;
+        const int channel = chk->property("canChannel").toInt(&ok);
+        if (ok)
+            config.filter.channelEnabled.insert(channel, chk->isChecked());
+    }
+    config.dbcSplitterSizes = ui->dbcSplitter->sizes();
+    return config;
+}
+
+void CanSessionWidget::applyViewConfig(const SessionViewConfig &config)
+{
+    {
+        const QSignalBlocker passBlocker(ui->filterPassChk);
+        const QSignalBlocker idBlocker(ui->filterIdEdit);
+        ui->filterPassChk->setChecked(config.filter.passAll);
+        ui->filterIdEdit->setText(config.filter.idText);
+    }
+    onFilterChanged();
+
+    ui->autoScrollChk->setChecked(config.autoScroll);
+    if (config.dbcSplitterSizes.size() >= 2)
+        ui->dbcSplitter->setSizes(config.dbcSplitterSizes);
+
+    m_channelEnabled = config.filter.channelEnabled;
+    for (QCheckBox *chk : m_channelChks) {
+        bool ok = false;
+        const int channel = chk->property("canChannel").toInt(&ok);
+        if (!ok || !m_channelEnabled.contains(channel))
+            continue;
+        const QSignalBlocker blocker(chk);
+        chk->setChecked(m_channelEnabled.value(channel));
+    }
+}
+
 bool CanSessionWidget::isConnected() const
 {
     return m_connection && m_connection->isOpen();
@@ -517,9 +574,12 @@ void CanSessionWidget::updateChannelCheckboxes()
     QList<int> channels = iface->availableSendChannels();
     for (int ch : channels) {
         auto *chk = new QCheckBox(tr("CH%1").arg(ch));
-        chk->setChecked(true);
+        chk->setChecked(m_channelEnabled.value(ch, true));
         chk->setToolTip(tr("通道 %1").arg(ch));
         chk->setProperty("canChannel", ch);
+        connect(chk, &QCheckBox::toggled, this, [this, ch](bool checked) {
+            m_channelEnabled.insert(ch, checked);
+        });
         m_channelChks.append(chk);
         ui->channelChkLayout->addWidget(chk);
     }

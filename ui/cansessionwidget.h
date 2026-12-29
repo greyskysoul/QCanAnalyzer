@@ -3,6 +3,7 @@
 
 #include "can/canconnection.h"
 #include "can/canmessage.h"
+#include "can/sessionviewconfig.h"
 #include "dbc/dbcdatabase.h"
 #include <QWidget>
 #include <QTableWidget>
@@ -73,6 +74,8 @@ public:
     ~CanSessionWidget() override;
 
     int sessionId() const { return m_sessionId; }
+    QString viewId() const { return m_viewId; }
+    void setViewId(const QString &viewId);
 
     /// 绑定共享连接并订阅其帧/错误/状态信号。连接由 CanConnectionManager 拥有。
     void bindConnection(CanConnection *connection, const QString &viewTitle);
@@ -87,6 +90,11 @@ public:
     bool hasActiveDbc() const { return m_dbc != nullptr; }
     QString activeDbcPath() const;
     const DbcDatabase *database() const { return m_dbc.get(); }
+
+    /// 导出/应用视图级可持久化配置（过滤器、自动滚动、DBC 分栏等）。
+    /// applyViewConfig 不创建连接、不加载 DBC，也不改变 endpoint/标题。
+    SessionViewConfig viewConfig() const;
+    void applyViewConfig(const SessionViewConfig &config);
 
     /// 加载/切换 DBC。失败时返回 false，并保留此前已生效的 DBC 与 raw 行。
     bool loadDbcFile(const QString &filePath, QString *error = nullptr);
@@ -191,6 +199,8 @@ private:
     CanEndpointKey m_endpoint;
     CanConnectionParams m_params;
     QString m_viewTitle;
+    QString m_viewId;
+    QMap<int, bool> m_channelEnabled;
     int            m_currentChannel = 0;
     int            m_channelIndex = 0; // 逻辑通道号（用于显示）
     int            m_adapterType = 0;

@@ -14,6 +14,11 @@ int main(int argc, char *argv[])
 #endif
 
     QApplication a(argc, argv);
+    a.setOrganizationName("QCanAnalyzer");
+    a.setApplicationName("QCanAnalyzer");
+#ifdef APP_VERSION
+    a.setApplicationVersion(APP_VERSION);
+#endif
 
     a.setWindowIcon(QIcon(":/icon.png"));
     a.setStyle(QStyleFactory::create("Fusion"));

@@ -1,7 +1,7 @@
 # QCanAnalyzer V2 详细设计说明
 
 > 更新日期：2026-12-29
-> 版本定位：这是面向下一次 **V2 大功能更新**的设计规格，不是已发布 v1.1.0 的功能说明，也不代表 V2 已完成或承诺发布日期；当前工作区已落地阶段 2/3/4/5。
+> 版本定位：这是面向下一次 **V2 大功能更新**的设计规格，不是已发布 v1.1.0 的功能说明，也不代表 V2 已完成或承诺发布日期；当前工作区已落地阶段 2/3/4/5 以及工作区/SessionManager 持久化。
 > 标记约定：**已确认**表示用户已确认方向；**建议默认**表示推荐方案、仍可讨论；**待讨论**表示实现前需要产品决策。
 
 ## 1. 项目定位
@@ -32,12 +32,13 @@ MainWindow
 - 适配器接收和 UI 处理目前都在 GUI 线程：适配器轮询使用 `QTimer`，SocketCAN 使用 `QSocketNotifier`；不要假设已有接收工作线程。
 - 当前 raw 报文表显示时间、方向、ID、DBC 解析状态、通道、类型、DLC 和原始数据；无 active DBC 时隐藏 DBC 列。会话内有 ID 软件过滤和原始帧发送区。
 - 每个视图最多持有一个 active DBC，支持新建会话时可选加载以及 DBC 页选择/替换/重新加载/卸载、文件级诊断、raw 历史行分批重算。阶段 5 起 DBC 页是实时信号监视页：按 message → signal 组织并搜索，显示最新物理值/单位/最近更新时间与陈旧状态，带每视图 5000 条历史消息列表；双击 raw 帧或历史消息可打开帧信号详情，双击详情中的信号会切换到 DBC 页定位并高亮。
+- 工作区可通过文件菜单保存/另存/打开为 JSON（视图配置 + ADS dock 布局），SessionManager 在应用配置目录独立维护历史会话 JSON，并在“会话管理器”对话框中支持新建、打开、删除记录。二者均记录 `schemaVersion`/`createdByVersion`，不兼容时备份并按目录搜索兼容备份；工作区打开前预检 endpoint，恢复时提示 DBC 重定位。
 
 相关实现入口：[CanInterface](../can/caninterface.h)、[CanMessage](../can/canmessage.h)、[CanManager](../can/canmanager.cpp)、[CanConnection](../can/canconnection.cpp)、[CanSessionWidget](../ui/cansessionwidget.cpp)、[DbcDatabase](../dbc/dbcdatabase.h)、[新建会话对话框](../ui/sessionconfigdialog.cpp)。
 
 ## 3. V2 已确认需求与落地状态
 
-> 截至 2026-12-29，阶段 2 的共享连接、阶段 3 的多视图/创建流程、阶段 4 的 DBC 生命周期与 raw 四态、阶段 5 的 DBC 实时信号监视/导航已落地；工作区/SessionManager 与阶段 6 压力/回归验证尚未实现。下列条目保留完整需求文本。
+> 截至 2026-12-29，阶段 2 的共享连接、阶段 3 的多视图/创建流程、阶段 4 的 DBC 生命周期与 raw 四态、阶段 5 的 DBC 实时信号监视/导航、工作区与 SessionManager 持久化已落地；阶段 6 压力/回归验证尚未实现。下列条目保留完整需求文本。
 
 ### 3.1 DBC：导入解析，不内置编辑器
 
@@ -185,6 +186,8 @@ MainWindow
 - 工作区目录内的 DBC 文件在工作区 JSON 中保存为相对路径，目录外的 DBC 文件保存为绝对路径；SessionManager JSON 中的 DBC 路径保存为绝对路径。恢复时路径失效则提示用户重新定位文件。
 - 打开工作区前先扫描并检查其中的全部 endpoint；完成预检后，对不可用项提示用户选择替换为当前可用的 endpoint，或跳过恢复该 endpoint 对应的会话。处理完选择后再恢复工作区并自动连接；多个视图复用同一 endpoint 时仍只打开一次底层连接。
 
+**实现状态（2026-12-29，已完成）**：工作区文件格式标识为 `QCanAnalyzer.Workspace`，当前 `schemaVersion` 为 1，包含 `dockStateXml`（ADS `saveState(1)`）和 `views` 数组；每个视图保存稳定 `id`、标题、endpoint、连接参数、过滤设置（`passAll`/`idText`/通道使能）、DBC 路径（工作区内相对、工作区外绝对）、`autoScroll` 与 DBC 分栏尺寸，不包含 raw 历史或实时信号值。SessionManager 文件位于 `QStandardPaths::AppConfigLocation/session-manager.json`，格式标识 `QCanAnalyzer.SessionManager`，`records` 数组保存同等的会话配置与 `lastOpened`（DBC 路径始终绝对）。应用启动时读取会话历史；无法转换或由更新版本创建时不修改原文件，按目录搜索应用生成的兼容备份并提示选择，否则询问是否先备份再新建空文件（拒绝则本次运行禁用写入）。备份名为 `<原文件名>.backup-v<软件版本>-<yyyyMMdd-HHmmss>[-N].json`，首版不自动清理；保存工作区时若目标文件存在但无法转换，也先备份再覆盖。当前仅存在 schemaVersion 1，迁移函数按版本预留但尚无旧版本可迁移；更高版本会被拒绝并走备份/查找流程。新会话创建、工作区恢复和历史会话打开都会更新 SessionManager 记录，视图关闭时用最终配置更新记录；会话管理器对话框支持新建会话、打开记录（复用运行中的同 id 视图或按配置恢复）和删除记录。打开工作区前按视图引用的适配器类型扫描 endpoint（不可用时补扫其他支持的适配器，并纳入当前运行连接），不可用项通过端点替换对话框逐项选择替换或跳过；恢复时对缺失 DBC 文件提示重新定位或跳过该 DBC，创建失败的视图收集错误并提示。DBC 监视页分栏尺寸随工作区保存，dock 布局通过视图 `viewId` 映射到 dock objectName 后恢复，失败时回退默认布局并提示。
+
 ## 6. 主要用户流程
 
 ### 6.1 创建会话视图
@@ -222,6 +225,8 @@ MainWindow
 - 工作区不持久化 raw 历史消息或实时信号值；恢复后历史列表为空，信号在收到新帧前显示“未收到”。
 - 用户可以通过 SessionManager 新建、打开或删除会话记录；SessionManager 将历史打开过的会话记录独立持久化为 JSON，与工作区互不依赖。
 - 打开工作区前先检查全部 endpoint；对不可用项提示用户选择替换 endpoint，或跳过恢复对应会话。用户完成选择后恢复工作区并自动连接；多个 view 订阅同一 endpoint 时只进行一次底层连接。
+
+**实现状态（2026-12-29，已实现）**：文件菜单提供“会话管理器…”“打开工作区…”“保存工作区”“工作区另存为…”。工作区打开/保存的 JSON 细节、版本/备份/迁移策略、endpoint 预检替换和 DBC 重定位流程见第 5.4 节实现状态。
 
 ## 7. DBC 四态语义与验证边界
 
@@ -264,7 +269,7 @@ MainWindow
 - 监视缓存按 session view 隔离。两会话可以读同一底层 RX 流，但分别使用不同 DBC、过滤器和信号状态。
 - 无 DBC 时，只有文件选择工具栏可交互，内容区显示遮罩说明；加载失败时展示解析错误及重试入口。
 
-监视界面布局随工作区保存（工作区尚未实现）；运行时 raw 历史消息和实时信号值不随工作区持久化。
+监视界面布局随工作区保存（已实现：DBC 分栏尺寸随视图配置保存，dock 排布随工作区 `dockStateXml` 保存）；运行时 raw 历史消息和实时信号值不随工作区持久化。
 
 ## 9. 解析库候选评估
 
@@ -294,16 +299,17 @@ MainWindow
 
 ## 11. V2 推荐实施阶段
 
-实施状态（2026-12-29）：阶段 1、2、3、4、5 已完成；阶段 6（压力与回归）尚未完成；工作区与 SessionManager 仍待实现（设计已确认，见第 5.4 节）。
+实施状态（2026-12-29）：阶段 1、2、3、4、5 以及工作区/SessionManager 持久化已完成；阶段 6（压力与回归）尚未完成。
 
 1. **风险验证（完成）**：对 dbclib 和真实 DBC 做独立 PoC；建立解码状态边界与基准向量。
 2. **共享连接核心（完成）**：抽离 connection manager/connection ownership；明确 endpoint key、attach/detach、参数冲突和 TX 分发；用 fake adapter 测“同一 endpoint 只 open 一次”。
 3. **会话视图与创建流程（完成）**：支持新建/复用连接、独立标题和 view 的生命周期；完成 last-view close 与 connection-wide error fan-out。
 4. **DBC 生命周期与 raw 四态（完成）**：可选加载/切换 DBC、诊断、历史 raw 行重算、四态 tooltip/颜色/可访问文本。阶段 4 回归：`tests/dbc_core_test` 112 项检查 0 失败，`tests/session_dbc_test` 82 项检查 0 失败；Windows Qt 5.15.2 + MinGW 8.1 Release 应用构建通过。覆盖 Intel/Motorola、有符号、64-bit、CAN-FD、枚举、mux 活动分支、短/长 payload、位域越界、未知枚举/范围警告、部分解析、切换 DBC、失败保留旧库和 300 行历史分批重算。
-5. **信号监视与导航（完成）**：实时 DBC Tab（搜索、未收到/实时/陈旧、限频刷新）、每视图 5000 条历史消息列表、帧信号详情（含可展开原始信息）、raw/历史帧→信号详情→DBC 信号定位高亮。阶段 5 回归：`tests/dbc_core_test` 119 项、`tests/session_dbc_test` 209 项、`tests/connection_core_test` 76 项均 0 失败；Windows Qt 5.15.2 + MinGW 8.1 Release 应用构建通过。覆盖物理值格式化、实时/陈旧/未收到、mux 活动分支、范围/未知枚举告警、搜索（ID/报文名/信号名）、历史消息与历史值、DBC 切换重置、详情与导航、失败/`!` 帧导航边界。
+5. **信号监视与导航（完成）**：实时 DBC Tab（搜索、未收到/实时/陈旧、限频刷新）、每视图 5000 条历史消息列表、帧信号详情（含可展开原始信息）、raw/历史帧→信号详情→DBC 信号定位高亮。阶段 5/持久化后的回归：`tests/dbc_core_test` 119 项、`tests/session_dbc_test` 230 项、`tests/connection_core_test` 76 项、`tests/persistence_test` 116 项均 0 失败；Windows Qt 5.15.2 + MinGW 8.1 Release 应用构建通过。覆盖物理值格式化、实时/陈旧/未收到、mux 活动分支、范围/未知枚举告警、搜索（ID/报文名/信号名）、历史消息与历史值、DBC 切换重置、详情与导航、失败/`!` 帧导航边界、视图配置导出/应用、工作区相对/绝对 DBC 路径、schemaVersion 兼容与备份搜索、SessionManager 记录增删改与恢复。
+- **工作区与 SessionManager 持久化（完成）**：工作区 JSON 保存视图配置与 ADS dock 布局；SessionManager 在应用配置目录维护独立历史会话 JSON；文件菜单接入保存/另存/打开工作区与会话管理器；实现 endpoint 预检/替换/跳过、DBC 失效重定位、版本不兼容时备份与兼容备份选择。详见第 5.4 节实现状态。
 6. **压力与回归验证（未开始）**：多 view 高频 traffic、切换/关闭/断线、TX echo 去重；跨平台构建和翻译检查。
 
-阶段 5 之后仍待解决：工作区与独立 SessionManager；Linux/GCC CI 构建及更大真实 DBC 语料回归；多视图高频负载与驱动回显专项验证（阶段 6）；对英文翻译和新增 `.qm` 的发布检查已随本阶段更新。
+后续仍待解决：Linux/GCC CI 构建及更大真实 DBC 语料回归；多视图高频负载与驱动回显专项验证（阶段 6）；英文翻译与 `.qm` 已随持久化更新，但跨平台发布检查仍待完成。
 
 如实施中发现共享 adapter API 或 DBC 库限制导致设计需改，先更新本规格再动代码；不应把旧架构的“一个 widget 一个 adapter”机械扩展成多次 open。
 

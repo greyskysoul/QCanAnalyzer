@@ -2,6 +2,7 @@
 #define CANMANAGER_H
 
 #include "can/canconnectionmanager.h"
+#include "can/sessionviewconfig.h"
 #include "ui/cansessionwidget.h"
 #include <QObject>
 #include <QMap>
@@ -26,12 +27,16 @@ public:
     CanSessionWidget *createSession(int channel, CanBaudRate baud,
                                     bool isCanFd = false, int adapterType = 0,
                                     const QString &deviceName = {},
-                                    CanDataBaudRate dataBaud = CanDataBaudRate::None,
-                                    const QString &viewTitle = {},
-                                    QString *error = nullptr);
+                                     CanDataBaudRate dataBaud = CanDataBaudRate::None,
+                                     const QString &viewTitle = {},
+                                     QString *error = nullptr,
+                                     const QString &viewId = QString());
     void closeSession(int sessionId);
 
     QList<CanSessionWidget*> sessions() const;
+    CanSessionWidget *session(int sessionId) const;
+    CanSessionWidget *sessionByViewId(const QString &viewId) const;
+    void activateSession(int sessionId);
     int sessionCount() const;
     bool hasSessions() const;
 
@@ -41,9 +46,15 @@ public:
     QStringList viewTitlesForEndpoint(const CanEndpointKey &endpoint) const;
     static CanEndpointKey endpointKey(int adapterType, int channel, const QString &deviceName);
     static QString defaultDeviceName(int adapterType, int channel);
+    static QString adapterTypeName(int adapterType);
+    static QString endpointDisplayName(const CanEndpointKey &endpoint);
+    static QList<int> supportedAdapterTypes();
+    static QList<CanDeviceInfo> scanDevices(int adapterType);
 
 signals:
     void sessionCreated(int sessionId);
+    /// 在视图对象移除前发出，携带最终视图配置供会话历史更新。
+    void sessionClosing(int sessionId, const SessionViewConfig &config);
     void sessionClosed(int sessionId);
     void allSessionsClosed();
 

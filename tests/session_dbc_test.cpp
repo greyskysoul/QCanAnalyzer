@@ -14,6 +14,7 @@
 #include <QPlainTextEdit>
 #include <QPixmap>
 #include <QPushButton>
+#include <QSplitter>
 #include <QStackedWidget>
 #include <QTableWidget>
 #include <QTabWidget>
@@ -944,6 +945,114 @@ void testFrameDetailNavigationAndHistory()
           "monitor shows enum text in its detail column");
 }
 
+void testViewConfigExportApply()
+{
+    WidgetFixture fixture;
+    fixture.widget.reset(new CanSessionWidget(5));
+    QString error;
+    check(fixture.connection.open(&error), "config fake connection opens");
+    fixture.widget->bindConnection(&fixture.connection, QStringLiteral("config view"));
+    fixture.widget->resize(1000, 700);
+    fixture.widget->show();
+    QCoreApplication::processEvents();
+    check(fixture.widget->loadDbcFile(fixturePath("core_vectors.dbc"), &error),
+          "core_vectors loads for view config");
+
+    auto *filterPass = fixture.widget->findChild<QCheckBox *>(QStringLiteral("filterPassChk"));
+    auto *filterEdit = fixture.widget->findChild<QLineEdit *>(QStringLiteral("filterIdEdit"));
+    auto *autoScroll = fixture.widget->findChild<QCheckBox *>(QStringLiteral("autoScrollChk"));
+    auto *splitter = fixture.widget->findChild<QSplitter *>(QStringLiteral("dbcSplitter"));
+    auto *table = fixture.widget->findChild<QTableWidget *>(QStringLiteral("rxTable"));
+    auto *history = fixture.widget->findChild<QTableWidget *>(QStringLiteral("dbcHistoryTable"));
+    check(filterPass && filterEdit && autoScroll && splitter && table && history,
+          "view config widgets exist");
+    if (!filterPass || !filterEdit || !autoScroll || !splitter || !table || !history)
+        return;
+
+    QList<QCheckBox *> channelBoxes;
+    const QList<QCheckBox *> allBoxes = fixture.widget->findChildren<QCheckBox *>();
+    for (QCheckBox *box : allBoxes) {
+        bool ok = false;
+        const int channel = box->property("canChannel").toInt(&ok);
+        if (ok && channel == 0)
+            channelBoxes.append(box);
+    }
+    check(!channelBoxes.isEmpty(), "channel enable checkbox exists");
+
+    filterPass->setChecked(false);
+    filterEdit->setText(QStringLiteral("100-7F0"));
+    autoScroll->setChecked(false);
+    splitter->setSizes(QList<int>{300, 180});
+    for (QCheckBox *box : channelBoxes)
+        box->setChecked(false);
+    QCoreApplication::processEvents();
+
+    const SessionViewConfig config = fixture.widget->viewConfig();
+    check(!config.viewId.isEmpty() && config.viewId == fixture.widget->viewId(),
+          "view id exported");
+    check(config.endpoint == fixture.widget->endpoint(), "endpoint exported");
+    check(config.params == fixture.connection.params(), "connection params exported");
+    check(config.viewTitle == QStringLiteral("config view"), "view title exported");
+    check(config.dbcPath == fixture.widget->activeDbcPath()
+              && config.dbcPath.endsWith(QStringLiteral("core_vectors.dbc")),
+          "active DBC path exported");
+    check(!config.filter.passAll
+              && config.filter.idText == QStringLiteral("100-7F0"),
+          "filter pass flag and id text exported");
+    check(config.filter.channelEnabled.value(0, true) == false,
+          "channel enable state exported");
+    check(!config.autoScroll, "auto scroll exported");
+    check(config.dbcSplitterSizes.size() >= 2
+              && config.dbcSplitterSizes.at(0) > 0
+              && config.dbcSplitterSizes.at(1) > 0,
+          "DBC splitter sizes exported");
+
+    // Apply a filter config and verify it really affects incoming frames.
+    SessionViewConfig applied = config;
+    applied.filter.passAll = false;
+    applied.filter.idText = QStringLiteral("123");
+    applied.filter.channelEnabled.clear();
+    applied.filter.channelEnabled.insert(0, true);
+    applied.autoScroll = true;
+    applied.dbcSplitterSizes = QList<int>{360, 220};
+    fixture.widget->applyViewConfig(applied);
+    QCoreApplication::processEvents();
+    check(!filterPass->isChecked() && filterEdit->text() == QStringLiteral("123"),
+          "filter config applied to widgets");
+    check(autoScroll->isChecked(), "auto scroll applied");
+    check(splitter->sizes().size() >= 2 && splitter->sizes().at(0) > 0,
+          "splitter sizes applied");
+    check(fixture.widget->activeDbcPath().endsWith(QStringLiteral("core_vectors.dbc")),
+          "applying view config does not load/unload DBC");
+
+    fixture.adapter()->emitFrame(makeFrame(0x123, 8, 1));
+    fixture.adapter()->emitFrame(makeFrame(0x100, 8, 1));
+    check(table->rowCount() == 1 && history->rowCount() == 1,
+          "applied ID filter only accepts matching frame");
+
+    // Channel enable map survives checkbox recreation and blocks disabled channels.
+    SessionViewConfig disabledChannel = applied;
+    disabledChannel.filter.passAll = true;
+    disabledChannel.filter.idText.clear();
+    disabledChannel.filter.channelEnabled.insert(0, false);
+    fixture.widget->applyViewConfig(disabledChannel);
+    QCoreApplication::processEvents();
+    for (QCheckBox *box : fixture.widget->findChildren<QCheckBox *>()) {
+        bool ok = false;
+        const int channel = box->property("canChannel").toInt(&ok);
+        if (ok && channel == 0)
+            check(!box->isChecked(), "channel checkbox reflects applied disabled state");
+    }
+    fixture.adapter()->emitFrame(makeFrame(0x100, 8, 2));
+    check(table->rowCount() == 1 && history->rowCount() == 1,
+          "disabled channel frame is not displayed");
+
+    fixture.widget->setViewId(QStringLiteral("persisted-view-id"));
+    check(fixture.widget->viewId() == QStringLiteral("persisted-view-id")
+              && fixture.widget->viewConfig().viewId == QStringLiteral("persisted-view-id"),
+          "view id can be restored from persistence");
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -954,6 +1063,7 @@ int main(int argc, char **argv)
     testInvalidInitialDbcAndReloadRetry();
     testSignalMonitorStatesAndSearch();
     testFrameDetailNavigationAndHistory();
+    testViewConfigExportApply();
 
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
