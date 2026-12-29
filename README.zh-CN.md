@@ -11,8 +11,8 @@
 [![license](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 > 基于 Qt + qt-advanced-docking-system 的跨平台 CAN / CAN-FD 总线调试分析工具。
-> 支持 **PCAN、gs_usb (candleLight)、ZCANFD (ZLG USBCANFD)、ZCAN (ZLG USBCAN)、SocketCAN、MockCAN** 六大适配器。
-> 仅支持 Windows / Linux（MinGW 或 GCC）；无硬件时可用 Debug 构建的 MockCAN 测试。
+> 支持 **PCAN、gs_usb (candleLight)、ZCANFD (ZLG USBCANFD)、ZCAN (ZLG USBCAN)、SocketCAN**。
+> 仅支持 Windows / Linux（MinGW 或 GCC）。
 
 > ⚠️ **AI 声明**: 本项目 100% 由 GitHub Copilot (DeepSeek V4.1 Flash) 在 VS Code 中生成，包括但不限于：工程结构设计、多适配器架构、Qt Advanced Docking System 集成、所有 UI 布局与样式、CAN 报文收发逻辑。人工仅负责提出需求和编译验证。
 
@@ -32,13 +32,14 @@
 - 📡 **CAN-FD 数据域波特率真正生效** — `CanInterface::open()` 新增数据域参数并在创建会话时正确下发，仲裁域 / 数据域可分别配置
 - 🔢 **统一 CAN-FD DLC 语义** — `CanMessage::dlc` 全链路统一为数据字节数，修正长帧显示
 - 🧹 **清理编译警告与死代码**，精简注释
-- 📸 **文档更新** — 全部截图改用 Debug 版 **MockCAN** 生成，无硬件即可复现
+- 📸 **文档更新** — 更新了当前界面截图
 
 ## 目录
 
 - [下载](#下载)
 - [更新亮点 (v1.1.0)](#更新亮点-v110)
 - [功能特性](#功能特性)
+- [V2 设计方向（规划中）](#v2-设计方向规划中)
 - [支持的设备](#支持的设备)
 - [截图](#截图)
 - [快速开始](#快速开始)
@@ -49,7 +50,7 @@
 
 ## 功能特性
 
-- 🔌 **多设备支持** — PCAN (PEAK USB/PCI)、gs_usb (candleLight)、ZCANFD/ZCAN (ZLG USBCANFD)、SocketCAN (Linux)、MockCAN (虚拟)
+- 🔌 **多设备支持** — PCAN (PEAK USB/PCI)、gs_usb (candleLight)、ZCANFD/ZCAN (ZLG USBCANFD)、SocketCAN (Linux)
 - 🐧 **跨平台** — Windows + Linux，Linux 下原生支持 SocketCAN，自动隐藏不可用适配器
 - 🪟 **多会话停靠** — 基于 Qt Advanced Docking System，同时开启多个 CAN 会话，标签页分组、自由拖拽布局
 - 📡 **CAN-FD 支持** — DLC 0~64，数据输入框支持 64 字节十六进制数据；仲裁域与数据域波特率可分别设置
@@ -61,7 +62,16 @@
 - 🔗 **断线检测** — 500ms 间隔监控设备连接，gs_usb 支持自动通道恢复；ZCANFD 防重复打开保护
 - 🌍 **多语言** — 内置简体中文 / English 翻译系统
 - 🎨 **高 DPI 适配** — 175% 缩放正常
-- 🧪 **MockCAN 虚拟适配器** — Debug 模式下自动可用，无需硬件即可测试和演示
+
+## V2 设计方向（规划中）
+
+以下为已讨论的设计方向，**不是当前版本已经具备的功能**：
+
+- 会话可选加载 DBC，并在 DBC Tab 中实时监视信号；暂不内置 DBC 编辑器。
+- raw 帧表增加四态 DBC 解析标记；可从帧的信号详情跳转到对应的实时信号。
+- 多个独立会话视图可以共享同一个物理 CAN 连接；每个视图各自维护过滤器、DBC、raw 表、信号监视和标签标题，底层硬件只打开一次。
+
+完整的当前架构、状态定义、未决事项、实施阶段与验收标准见 [V2 详细设计说明](doc/PROJECT_DESIGN.md)。
 
 ## 支持的设备
 
@@ -72,7 +82,6 @@
 | **ZCANFD**    | Windows / Linux | ZLG USBCANFD 系列 (CAN FD)，需 ControlCANFD.dll |
 | **ZCAN**      | Windows         | ZLG USBCAN 系列 (仅标准 CAN)，需 ControlCAN.dll |
 | **SocketCAN** | Linux           | 内核原生 CAN 子系统 (can0, vcan0...)            |
-| **MockCAN**   | 跨平台          | 虚拟适配器，仅 Debug 模式可用，用于无硬件测试   |
 
 ### Linux 下 SocketCAN 使用注意
 
@@ -93,20 +102,17 @@ sudo ip link set up vcan0
 | ------ | -------- |
 | ![欢迎页](pic/welcome.png) | ![新建会话](pic/session_config.png) |
 
-| CAN 会话 (MockCAN) | CAN-FD 会话 |
+| CAN 会话 | CAN-FD 会话 |
 | ------------------ | ----------- |
 | ![CAN 会话](pic/session.png) | ![CAN-FD 会话](pic/session_fd.png) |
 
 ![数据发送](pic/data_send.png)
-
-> 以上截图均由 Debug 构建的 **MockCAN 虚拟适配器**生成，无硬件即可复现。
 
 ## 快速开始
 
 1. 从 [下载](#下载) 或 [Releases](https://github.com/greyskysoul/QCanAnalyzer/releases/latest) 获取对应平台的包并解压
 2. 运行 `QCanAnalyzer` (Linux) 或 `QCanAnalyzer.exe` (Windows)
 3. 在欢迎页点击 **新建会话**，选择设备 / 通道 / 波特率，即可开始收发
-4. 无硬件时可在 Debug 模式下使用 **MockCAN** 虚拟适配器测试
 
 ## 构建
 
@@ -192,6 +198,7 @@ mingw32-make -j   # Windows MinGW
 
 ```plaintext
 QCanAnalyzer/
+├── doc/PROJECT_DESIGN.md       # 当前架构与 DBC/共享连接规划
 ├── QCanAnalyzer.pro           # Qt 工程
 ├── main.cpp                   # 入口 (高DPI + Fusion风格 + 图标)
 ├── mainwindow.h/.cpp/.ui      # 主窗口 (StackedWidget: 欢迎页 ↔ Dock区域)
@@ -206,7 +213,6 @@ QCanAnalyzer/
 │   ├── zcanfdadapter.h/.cpp   # ZCANFD 适配器 (ZLG USBCANFD, CAN FD)
 │   ├── zcanadapter.h/.cpp     # ZCAN 适配器 (ZLG USBCAN, 仅标准 CAN)
 │   ├── socketcanadapter.h/.cpp # SocketCAN 适配器 (Linux, QSocketNotifier)
-│   ├── mockcanadapter.h/.cpp  # MockCAN 虚拟适配器 (仅 Debug 编译, 随机报文模拟)
 ├── third_party/
 │   ├── CandleApiDriver/       # candle API (编译进可执行文件)
 │   ├── pcan/PCANBasic.dll     # PCAN Basic API (Git LFS)

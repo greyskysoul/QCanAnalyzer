@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Qt/C++ 多会话 CAN / CAN-FD 总线调试分析工具。功能特性、支持设备与目录结构见 [README.md](README.md)；依赖与平台细节见 [BUILD.md](BUILD.md)。
+Qt/C++ 多会话 CAN / CAN-FD 总线调试分析工具。功能特性、支持设备与目录结构见 [README.md](README.md)；依赖与平台细节见 [BUILD.md](BUILD.md)；当前架构和 V2 详细设计（含待讨论项）见 [doc/PROJECT_DESIGN.md](doc/PROJECT_DESIGN.md)。
 
 ## 构建
 
@@ -90,3 +90,18 @@ MainWindow (QStackedWidget: 欢迎页 / CDockManager)
 ## 已知设计问题（待修）
 
 - **SocketCAN 的 `msg.channel` 恒为 0**：`scanDevices()` 把接口下标写进 `CanDeviceInfo::channel`，但回包统一标 0，多接口会话无法区分来源。
+
+## V2 已确认设计（尚未实现）
+
+> 下列条目是 V2 大版本的设计基线，不得写成当前已实现能力。完整需求、架构、验收标准和待讨论事项见 [doc/PROJECT_DESIGN.md](doc/PROJECT_DESIGN.md)。
+
+- **不内置 DBC 编辑器**；提供 DBC 文件解析和实时信号监视。`ihedvall/dbclib` 仅保留为候选库，尚未决定集成。
+- 会话新建时可选 DBC；会话打开后在 DBC Tab 中也可选择/更换。未加载 DBC 时，Tab 中文件选择区域保持可用，其他区域遮罩。
+- DBC Tab 是实时信号监视页。raw 帧双击显示该帧的成功解码信号详情；在详情中双击信号后，切换到 DBC Tab 并定位/高亮对应项。
+- 生效 DBC 时，raw 帧表显示四态结果：`?` 无匹配报文定义、`✓` 完整成功、`×` 结构解码失败、`!` 部分解析/警告。匹配键包括 CAN ID 与标准/扩展格式。未知枚举值、超出物理范围和 checksum/CRC 不应误报为结构解码失败；DBC 通常不定义任意校验算法。
+- **目标会话是视图，不再拥有底层适配器**：一个物理接口/通道由共享连接对象只打开一次，多个会话视图订阅同一帧流；过滤器、DBC、raw 表和信号状态仍是每个视图独立的。
+- 关闭单个视图只解除订阅；最后一个视图关闭时才关闭接口。物理连接参数（波特率、CAN-FD 等）由共享连接统一持有，不得被某个视图静默改写。
+- 新建视图可设置独立的 dock 标签标题；默认标题应可区分同一设备上的多个视图。
+- 多视图 RX/TX 分发须避免重复打开设备和重复显示发送回显；实时解码/UI 刷新应批量或限频，不能简单复制每帧 `QTableWidget::insertRow()` 到所有视图。
+
+实现这些目标前应抽离连接所有权和订阅生命周期，**不要只允许多个 `CanSessionWidget` 各自对同一 endpoint 调用 `open()`**。当前“每会话拥有一个适配器”的架构描述和新增适配器注册清单在重构完成前仍描述现状；重构落地后必须同步更新本文件。
