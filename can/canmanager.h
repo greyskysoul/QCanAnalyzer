@@ -1,10 +1,12 @@
 #ifndef CANMANAGER_H
 #define CANMANAGER_H
 
+#include "can/canconnectionmanager.h"
 #include "ui/cansessionwidget.h"
 #include <QObject>
 #include <QMap>
 #include <QSet>
+#include <QStringList>
 
 namespace ads {
     class CDockManager;
@@ -24,12 +26,21 @@ public:
     CanSessionWidget *createSession(int channel, CanBaudRate baud,
                                     bool isCanFd = false, int adapterType = 0,
                                     const QString &deviceName = {},
-                                    CanDataBaudRate dataBaud = CanDataBaudRate::None);
+                                    CanDataBaudRate dataBaud = CanDataBaudRate::None,
+                                    const QString &viewTitle = {},
+                                    QString *error = nullptr);
     void closeSession(int sessionId);
 
     QList<CanSessionWidget*> sessions() const;
     int sessionCount() const;
     bool hasSessions() const;
+
+    /// 基于当前运行中视图的 endpoint 查找共享连接（不打开新连接）。
+    CanConnection *connection(const CanEndpointKey &endpoint) const;
+    QList<CanConnection *> connections() const { return m_connectionManager->connections(); }
+    QStringList viewTitlesForEndpoint(const CanEndpointKey &endpoint) const;
+    static CanEndpointKey endpointKey(int adapterType, int channel, const QString &deviceName);
+    static QString defaultDeviceName(int adapterType, int channel);
 
 signals:
     void sessionCreated(int sessionId);
@@ -39,8 +50,10 @@ signals:
 private:
     void addToExistingTabGroup(ads::CDockWidget *dockWidget);
     bool findValidArea();
+    QString defaultViewTitle(const CanEndpointKey &endpoint, const QString &baseName) const;
 
     ads::CDockManager   *m_dockManager;
+    CanConnectionManager *m_connectionManager = nullptr;
     ads::CDockAreaWidget *m_lastArea = nullptr; // 上一个会话所在的标签区域
     QMap<int, CanSessionWidget*> m_sessions;
     QMap<int, ads::CDockWidget*> m_dockWidgets;

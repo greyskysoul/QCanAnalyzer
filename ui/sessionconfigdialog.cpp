@@ -1,5 +1,7 @@
 #include "sessionconfigdialog.h"
 #include "ui_sessionconfigdialog.h"
+#include "can/canmanager.h"
+#include "can/canconnection.h"
 #ifndef Q_OS_LINUX
 #include "can/pcanadapter.h"
 #include "can/gsusbadapter.h"
@@ -16,10 +18,15 @@
 #include <QPushButton>
 #include <QMessageBox>
 #include <QEvent>
+#include <QSignalBlocker>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QDir>
 
-SessionConfigDialog::SessionConfigDialog(QWidget *parent)
+SessionConfigDialog::SessionConfigDialog(CanManager *canManager, QWidget *parent)
     : QDialog(parent)
     , ui(new Ui::SessionConfigDialog)
+    , m_canManager(canManager)
 {
     ui->setupUi(this);
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
@@ -43,6 +50,8 @@ SessionConfigDialog::SessionConfigDialog(QWidget *parent)
     // 切换适配器只重置列表，不自动扫描（扫描可能阻塞）
     connect(ui->adapterCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SessionConfigDialog::onAdapterChanged);
+    connect(ui->deviceCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, &SessionConfigDialog::onDeviceChanged);
 
     ui->refreshBtn->setStyleSheet(
         "QPushButton { background-color: #607d8b; color: white; font-weight: bold; "
@@ -54,6 +63,17 @@ SessionConfigDialog::SessionConfigDialog(QWidget *parent)
     ui->baudCombo->setCurrentText("500K");
 
     connect(ui->canFdChk, &QCheckBox::toggled, this, &SessionConfigDialog::onCanFdToggled);
+    connect(ui->dbcBrowseBtn, &QPushButton::clicked, this, [this]() {
+        const QString current = ui->dbcPathEdit->text().trimmed();
+        const QString startDir = current.isEmpty()
+            ? QDir::homePath()
+            : QFileInfo(current).absolutePath();
+        const QString filePath = QFileDialog::getOpenFileName(
+            this, tr("选择 DBC 文件"), startDir,
+            tr("DBC 文件 (*.dbc);;所有文件 (*)"));
+        if (!filePath.isEmpty())
+            ui->dbcPathEdit->setText(QDir::toNativeSeparators(filePath));
+    });
 
     // 数据域波特率项由枚举派生，避免与 dataBaudRateString() 的字符串脱节
     for (CanDataBaudRate r : selectableDataBaudRates())
@@ -96,15 +116,80 @@ void SessionConfigDialog::onAdapterChanged()
 {
     ui->deviceCombo->clear();
     ui->deviceCombo->addItem(tr("点击「刷新」扫描设备"), -1);
+    m_scanStatus = tr("请点击刷新按钮扫描设备");
     ui->statusLabel->setText(tr("请点击刷新按钮扫描设备"));
     if (auto *btn = ui->buttonBox->button(QDialogButtonBox::Ok))
         btn->setEnabled(false);
 }
 
+QString SessionConfigDialog::currentDeviceName() const
+{
+    return ui->deviceCombo->currentText().section(" [", 0, 0).trimmed();
+}
+
+void SessionConfigDialog::onDeviceChanged(int index)
+{
+    Q_UNUSED(index);
+    refreshConnectionUi();
+}
+
+void SessionConfigDialog::refreshConnectionUi()
+{
+    CanConnection *existing = nullptr;
+    const int adapterType = ui->adapterCombo->currentData().toInt();
+    const int channel = ui->deviceCombo->currentData().toInt();
+    if (channel >= 0 && m_canManager) {
+        const CanEndpointKey key = CanManager::endpointKey(adapterType, channel, currentDeviceName());
+        existing = m_canManager->connection(key);
+    }
+
+    {
+        QSignalBlocker blockBaud(ui->baudCombo);
+        QSignalBlocker blockFd(ui->canFdChk);
+        QSignalBlocker blockData(ui->dataBaudCombo);
+
+        if (existing) {
+            const CanConnectionParams params = existing->params();
+            const bool isFd = params.dataBaud != CanDataBaudRate::None;
+            ui->baudCombo->setCurrentText(baudRateString(params.baud));
+            ui->canFdChk->setChecked(isFd);
+            if (isFd)
+                ui->dataBaudCombo->setCurrentText(dataBaudRateString(params.dataBaud));
+            ui->baudCombo->setEnabled(false);
+            ui->canFdChk->setEnabled(false);
+            ui->dataBaudCombo->setEnabled(false);
+            onCanFdToggled(isFd);
+
+            const QStringList titles = m_canManager->viewTitlesForEndpoint(existing->endpoint());
+            if (titles.isEmpty()) {
+                ui->statusLabel->setText(
+                    tr("该设备已打开，将复用现有连接（连接参数不可修改）"));
+            } else {
+                ui->statusLabel->setText(
+                    tr("该设备已被以下视图打开，将复用现有连接：%1")
+                        .arg(titles.join(tr("、"))));
+            }
+        } else {
+            ui->baudCombo->setEnabled(true);
+            ui->canFdChk->setEnabled(true);
+            ui->dataBaudCombo->setEnabled(true);
+            ui->statusLabel->setText(m_scanStatus.isEmpty()
+                                         ? tr("请点击刷新按钮扫描设备")
+                                         : m_scanStatus);
+        }
+    }
+
+    if (auto *btn = ui->buttonBox->button(QDialogButtonBox::Ok))
+        btn->setEnabled(ui->deviceCombo->currentData().toInt() >= 0);
+}
+
 void SessionConfigDialog::scanDevices()
 {
     QString current = ui->deviceCombo->currentText();
-    ui->deviceCombo->clear();
+    {
+        QSignalBlocker block(ui->deviceCombo);
+        ui->deviceCombo->clear();
+    }
 
     int adapterType = ui->adapterCombo->currentData().toInt();
     QList<CanDeviceInfo> devices;
@@ -153,27 +238,61 @@ void SessionConfigDialog::scanDevices()
         break;
     }
 
+    // ZCAN/ZCANFD 在其设备已有活动连接时会从扫描结果中剔除该设备。为了让
+    // 同一 endpoint 能继续创建订阅视图，把当前由我们持有的共享连接补回列表。
+    if (m_canManager) {
+        const QList<CanConnection *> openConnections = m_canManager->connections();
+        for (CanConnection *conn : openConnections) {
+            if (!conn || conn->endpoint().adapterType != adapterType)
+                continue;
+            bool alreadyListed = false;
+            for (const CanDeviceInfo &dev : devices) {
+                if (dev.channel == conn->endpoint().channel
+                    && dev.name == conn->endpoint().deviceId) {
+                    alreadyListed = true;
+                    break;
+                }
+            }
+            if (alreadyListed)
+                continue;
+
+            CanDeviceInfo info;
+            info.name = conn->endpoint().deviceId;
+            info.channel = conn->endpoint().channel;
+            info.adapterType = adapterType;
+            info.description = QStringLiteral("%1 [%2]")
+                .arg(info.name, tr("使用中"));
+            devices.append(info);
+        }
+    }
+
     if (devices.isEmpty()) {
-        ui->deviceCombo->addItem(tr("未检测到设备"), -1);
+        {
+            QSignalBlocker block(ui->deviceCombo);
+            ui->deviceCombo->addItem(tr("未检测到设备"), -1);
+        }
 
 #ifdef Q_OS_LINUX
         if (adapterType == static_cast<int>(CanAdapterType::SocketCAN))
-            ui->statusLabel->setText(tr("⚠ 请使用 ip link 命令配置 CAN 接口波特率\n"
-                                   "   例: sudo ip link set can0 type can bitrate 500000"));
+            m_scanStatus = tr("⚠ 请使用 ip link 命令配置 CAN 接口波特率\n"
+                              "   例: sudo ip link set can0 type can bitrate 500000");
         else
 #endif
-            ui->statusLabel->setText(tr("⚠ 未检测到设备，请检查连接和驱动"));
+            m_scanStatus = tr("⚠ 未检测到设备，请检查连接和驱动");
         if (adapterType == static_cast<int>(CanAdapterType::ZCAN)
             || adapterType == static_cast<int>(CanAdapterType::ZCANFD)) {
             ui->statusLabel->setToolTip(tr("如已连接ZCAN设备, 请断开所有ZCAN会话后重新扫描"));
         }
     } else {
-        for (const auto &dev : devices) {
-            // PCAN 每个通道单独成条，description 里含通道状态；其余适配器 name 已足够
-            ui->deviceCombo->addItem(adapterType == static_cast<int>(CanAdapterType::PCAN)
-                                     ? dev.description : dev.name, dev.channel);
+        {
+            QSignalBlocker block(ui->deviceCombo);
+            for (const auto &dev : devices) {
+                // PCAN 每个通道单独成条，description 里含通道状态；其余适配器 name 已足够
+                ui->deviceCombo->addItem(adapterType == static_cast<int>(CanAdapterType::PCAN)
+                                         ? dev.description : dev.name, dev.channel);
+            }
         }
-        ui->statusLabel->setText(tr("✓ 检测到 %1 个设备").arg(devices.size()));
+        m_scanStatus = tr("✓ 检测到 %1 个设备").arg(devices.size());
         if (adapterType == static_cast<int>(CanAdapterType::ZCAN)
             || adapterType == static_cast<int>(CanAdapterType::ZCANFD)) {
             ui->statusLabel->setToolTip(tr("已连接的ZCAN设备不会被重新扫描\n断开所有ZCAN会话后可获取最新设备列表"));
@@ -183,8 +302,7 @@ void SessionConfigDialog::scanDevices()
     int idx = ui->deviceCombo->findText(current, Qt::MatchStartsWith);
     if (idx >= 0) ui->deviceCombo->setCurrentIndex(idx);
 
-    if (auto *btn = ui->buttonBox->button(QDialogButtonBox::Ok))
-        btn->setEnabled(ui->deviceCombo->currentData().toInt() >= 0);
+    refreshConnectionUi();
 }
 
 void SessionConfigDialog::onCanFdToggled(bool checked)
@@ -214,18 +332,31 @@ void SessionConfigDialog::changeEvent(QEvent *event)
 }
 
 bool SessionConfigDialog::configure(int &channel, CanBaudRate &baud, bool &isCanFd,
-                                    CanDataBaudRate &dataBaud, int &adapterType, QString &deviceName)
+                                    CanDataBaudRate &dataBaud, int &adapterType, QString &deviceName,
+                                    QString &viewTitle, QString &dbcPath)
 {
     if (exec() != QDialog::Accepted)
         return false;
 
     adapterType = ui->adapterCombo->currentData().toInt();
     channel = ui->deviceCombo->currentData().toInt();
-    deviceName = ui->deviceCombo->currentText().section("  [", 0, 0).trimmed();
+    deviceName = currentDeviceName();
     baud = baudRateFromString(ui->baudCombo->currentText());
     isCanFd = ui->canFdChk->isChecked();
     dataBaud = isCanFd ? dataBaudRateFromString(ui->dataBaudCombo->currentText())
                        : CanDataBaudRate::None;
+    viewTitle = ui->titleEdit->text().trimmed();
+    dbcPath = ui->dbcPathEdit->text().trimmed();
+
+    // 选中的 endpoint 已有共享连接时，以共享连接的实际参数为准。
+    if (m_canManager) {
+        const CanEndpointKey key = CanManager::endpointKey(adapterType, channel, deviceName);
+        if (CanConnection *existing = m_canManager->connection(key)) {
+            baud = existing->params().baud;
+            dataBaud = existing->params().dataBaud;
+            isCanFd = dataBaud != CanDataBaudRate::None;
+        }
+    }
 
     return true;
 }

@@ -1,0 +1,48 @@
+VERSION "1.0"
+
+NS_ :
+
+BS_:
+
+BU_: ECU
+
+BO_ 256 CoreStd: 8 ECU
+ SG_ LeU8 : 0|8@1+ (1,0) [0|255] "count" ECU
+ SG_ LeS16 : 8|16@1- (0.1,-10) [-100|100] "u" ECU
+ SG_ LeU12 : 24|12@1+ (1,0) [0|4095] "" ECU
+ SG_ LeU4 : 36|4@1+ (1,0) [0|15] "" ECU
+ SG_ BeU16 : 47|16@0+ (0.5,0) [0|32767.5] "" ECU
+ SG_ BeU8 : 63|8@0+ (1,0) [0|255] "" ECU
+
+BO_ 288 CoreBe: 8 ECU
+ SG_ BeU4 : 35|4@0+ (1,0) [0|15] "" ECU
+ SG_ BeU12 : 7|12@0+ (1,0) [0|4095] "" ECU
+ SG_ BeS12 : 23|12@0- (1,0) [-2048|2047] "" ECU
+ SG_ BeU20 : 47|20@0+ (1,0) [0|1048575] "" ECU
+
+BO_ 512 CoreFd: 64 ECU
+ SG_ FdLeU16Far : 64|16@1+ (0.5,1) [1|32768] "" ECU
+ SG_ FdBeU24 : 87|24@0+ (1,0) [0|16777215] "" ECU
+ SG_ FdLeS32 : 128|32@1- (1,0) [-2147483648|2147483647] "" ECU
+ SG_ FdBeU64 : 167|64@0+ (1,0) [0|18446744073709551615] "" ECU
+ SG_ FdU64 : 256|64@1+ (1,0) [0|18446744073709551615] "" ECU
+ SG_ FdS64 : 320|64@1- (1,0) [-9223372036854775808|9223372036854775807] "" ECU
+ SG_ FdFloat : 384|32@1+ (1,0) [0|0] "" ECU
+ SG_ FdDouble : 416|64@1+ (1,0) [0|0] "" ECU
+ SG_ FdLeU32 : 480|32@1+ (1,0) [0|4294967295] "" ECU
+
+BO_ 768 CoreEnum: 8 ECU
+ SG_ State : 0|8@1+ (1,0) [0|255] "" ECU
+ SG_ ScaledState : 8|8@1+ (0.5,0) [0|127.5] "" ECU
+ SG_ Temp : 16|8@1+ (1,-40) [-40|215] "C" ECU
+
+BO_ 1024 CoreMux: 8 ECU
+ SG_ Selector M : 0|8@1+ (1,0) [0|255] "" ECU
+ SG_ MuxA m0 : 8|8@1+ (1,0) [0|255] "" ECU
+ SG_ MuxB m1 : 8|16@1+ (1,0) [0|65535] "" ECU
+
+VAL_ 768 State 0 "Off" 1 "On" 2 "Fault" ;
+VAL_ 768 ScaledState 0 "Zero" 2 "Two" ;
+
+SIG_VALTYPE_ 512 FdFloat : 1;
+SIG_VALTYPE_ 512 FdDouble : 2;

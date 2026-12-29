@@ -3,6 +3,7 @@
 
 #include <QString>
 #include <QDateTime>
+#include <QMetaType>
 #include <QtGlobal>
 #include <cstdint>
 
@@ -73,5 +74,7 @@ inline int canFdSnapLen(int len)
 {
     return canFdDlcToLen(canFdLenToDlc(len));
 }
+
+Q_DECLARE_METATYPE(CanMessage)
 
 #endif // CANMESSAGE_H

@@ -1,0 +1,12 @@
+VERSION "1.0"
+
+NS_ :
+
+BS_:
+
+BU_: ECU
+
+BO_ 17 MuxBounds: 8 ECU
+ SG_ Selector M : 0|8@1+ (1,0) [0|255] "" ECU
+ SG_ Good m0 : 8|8@1+ (1,0) [0|255] "" ECU
+ SG_ BadInactive m1 : 56|16@1+ (1,0) [0|65535] "" ECU

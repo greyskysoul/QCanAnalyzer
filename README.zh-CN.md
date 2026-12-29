@@ -63,13 +63,18 @@
 - 🌍 **多语言** — 内置简体中文 / English 翻译系统
 - 🎨 **高 DPI 适配** — 175% 缩放正常
 
-## V2 设计方向（规划中）
+## V2 开发进展（进行中）
 
-以下为已讨论的设计方向，**不是当前版本已经具备的功能**：
+当前工作区已开始 V2 实现（不属于 v1.1.0 发布内容）：
 
-- 会话可选加载 DBC，并在 DBC Tab 中实时监视信号；暂不内置 DBC 编辑器。
-- raw 帧表增加四态 DBC 解析标记；可从帧的信号详情跳转到对应的实时信号。
-- 多个独立会话视图可以共享同一个物理 CAN 连接；每个视图各自维护过滤器、DBC、raw 表、信号监视和标签标题，底层硬件只打开一次。
+- 多个独立会话视图共享同一个物理 CAN 连接；每个视图各自维护过滤器、DBC 状态、raw 表和标签标题，底层硬件只打开一次。
+- 新建会话或 DBC Tab 中可按视图可选加载 DBC（选择、替换、重新加载、卸载），并提供文件级诊断。
+- raw 帧表增加四态 DBC 解析列，带 tooltip、可访问文本和已有历史行的分批重算；未知枚举值和物理范围告警不会被误报为结构解码失败。
+- DBC 实时信号监视页按 message → signal 分组，可按报文 ID、报文名、信号名搜索；显示物理值、单位、原始值/枚举和最近更新时间。从未收到的信号显示“未收到”，收到后连续 2 秒未更新标记为“陈旧”。
+- 每个视图保留最近 5000 条历史消息列表（最新在底部）；双击 raw 帧或历史消息打开帧信号详情，展示成功解出的信号、枚举文本、原始值和位定义，CAN 帧原始信息位于可展开区域。
+- raw→DBC 两步导航：先双击 raw 帧或历史消息打开帧信号详情，再双击某个信号切换到 DBC Tab 并定位/高亮对应的实时监视项。`?` 无匹配和 `×` 结构解码失败的帧没有可导航信号，`!` 部分解析帧只提供实际成功解出的信号。
+
+仍在进行：工作区与 SessionManager 持久化，以及阶段 6 的压力/回归验证。
 
 完整的当前架构、状态定义、未决事项、实施阶段与验收标准见 [V2 详细设计说明](doc/PROJECT_DESIGN.md)。
 
@@ -127,7 +132,10 @@ sudo ip link set up vcan0
 ### 步骤
 
 ```bash
-# 1. 克隆依赖库 (libs/ 不入库，必须手动准备)
+# 1. 初始化 dbclib submodule (fork 分支 qcananalyzer-v2)
+git submodule update --init --recursive
+
+# 2. 克隆其余依赖库 (libs/ 不入库，必须手动准备)
 mkdir -p libs && cd libs
 git clone --depth 1 --branch 4.5.0 https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git
 git clone --depth 1 https://github.com/Simsys/qhexedit2.git
@@ -136,7 +144,7 @@ cd ..
 ```
 
 ```bash
-# 2. 拉取 LFS 资源，并补齐 ADS 缺失的版本头文件 (qmake 构建必需)
+# 3. 拉取 LFS 资源，并补齐 ADS 缺失的版本头文件 (qmake 构建必需)
 git lfs pull
 cp ci/ads_version.h libs/Qt-Advanced-Docking-System/src/ads_version.h
 ```
@@ -198,7 +206,7 @@ mingw32-make -j   # Windows MinGW
 
 ```plaintext
 QCanAnalyzer/
-├── doc/PROJECT_DESIGN.md       # 当前架构与 DBC/共享连接规划
+├── doc/PROJECT_DESIGN.md       # 当前架构与 V2 设计/进度
 ├── QCanAnalyzer.pro           # Qt 工程
 ├── main.cpp                   # 入口 (高DPI + Fusion风格 + 图标)
 ├── mainwindow.h/.cpp/.ui      # 主窗口 (StackedWidget: 欢迎页 ↔ Dock区域)
@@ -225,7 +233,8 @@ QCanAnalyzer/
 ├── pic/                       # 截图
 └── libs/
     ├── Qt-Advanced-Docking-System/  # 停靠框架 (需自行克隆)
-    └── qhexedit2/                   # 十六进制编辑器 (需自行克隆)
+    ├── qhexedit2/                   # 十六进制编辑器 (需自行克隆)
+    └── dbclib/                      # DBC 解析库 (git submodule，fork 分支 qcananalyzer-v2)
 ```
 
 ## 扩展其他 CAN 设备

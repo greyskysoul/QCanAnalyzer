@@ -22,6 +22,13 @@ win32:RC_ICONS = icon.ico
 QHEXEDIT_ROOT = libs/qhexedit2/src
 INCLUDEPATH += $$QHEXEDIT_ROOT
 
+# dbclib (git submodule, fork branch qcananalyzer-v2)
+DBC_ROOT = $$PWD/libs/dbclib
+!exists($$DBC_ROOT/src/dbcfile.cpp) {
+    error("libs/dbclib submodule is missing. Run: git submodule update --init --recursive")
+}
+INCLUDEPATH += $$DBC_ROOT/include $$DBC_ROOT/src
+
 # ═══════════════════════════════════════════════════════════════
 # qt-advanced-docking-system (静态编译，无需预构建库)
 # ═══════════════════════════════════════════════════════════════
@@ -111,8 +118,12 @@ SOURCES += \
     main.cpp \
     mainwindow.cpp \
     can/canmanager.cpp \
+    can/canconnection.cpp \
+    can/canconnectionmanager.cpp \
+    dbc/dbcdatabase.cpp \
     can/zcanfdadapter.cpp \
     ui/cansessionwidget.cpp \
+    ui/framesignaldialog.cpp \
     ui/welcomewidget.cpp \
     ui/sessionconfigdialog.cpp \
     $$QHEXEDIT_ROOT/qhexedit.cpp \
@@ -124,15 +135,50 @@ HEADERS += \
     mainwindow.h \
     can/canmessage.h \
     can/caninterface.h \
+    can/canendpoint.h \
+    can/canconnection.h \
+    can/canconnectionmanager.h \
     can/canmanager.h \
     can/zcanfdadapter.h \
+    dbc/dbcdatabase.h \
     ui/cansessionwidget.h \
+    ui/framesignaldialog.h \
     ui/welcomewidget.h \
     ui/sessionconfigdialog.h \
     $$QHEXEDIT_ROOT/qhexedit.h \
     $$QHEXEDIT_ROOT/chunks.h \
     $$QHEXEDIT_ROOT/commands.h \
     $$QHEXEDIT_ROOT/color_manager.h
+
+# dbclib sources (compiled directly by qmake, no CMake)
+SOURCES += \
+    $$DBC_ROOT/src/attribute.cpp \
+    $$DBC_ROOT/src/network.cpp \
+    $$DBC_ROOT/src/envvar.cpp \
+    $$DBC_ROOT/src/node.cpp \
+    $$DBC_ROOT/src/message.cpp \
+    $$DBC_ROOT/src/signal.cpp \
+    $$DBC_ROOT/src/signalgroup.cpp \
+    $$DBC_ROOT/src/dbcscanner.cpp \
+    $$DBC_ROOT/src/dbcparser.cpp \
+    $$DBC_ROOT/src/dbcflexer.cpp \
+    $$DBC_ROOT/src/dbcfile.cpp \
+    $$DBC_ROOT/src/dbchelper.cpp \
+    $$DBC_ROOT/src/dbcmessage.cpp \
+    $$DBC_ROOT/src/signalobserver.cpp
+
+HEADERS += \
+    $$DBC_ROOT/include/dbc/attribute.h \
+    $$DBC_ROOT/include/dbc/dbcfile.h \
+    $$DBC_ROOT/include/dbc/dbcmessage.h \
+    $$DBC_ROOT/include/dbc/envvar.h \
+    $$DBC_ROOT/include/dbc/isampleobserver.h \
+    $$DBC_ROOT/include/dbc/message.h \
+    $$DBC_ROOT/include/dbc/network.h \
+    $$DBC_ROOT/include/dbc/node.h \
+    $$DBC_ROOT/include/dbc/signal.h \
+    $$DBC_ROOT/include/dbc/signalgroup.h \
+    $$DBC_ROOT/include/dbc/signalobserver.h
 
 # ── Windows 适配器 ──
 win32 {

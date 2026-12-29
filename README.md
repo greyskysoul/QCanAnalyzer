@@ -63,13 +63,18 @@ Get the latest **v1.1.0** from [**Releases**](https://github.com/greyskysoul/QCa
 - 🌍 **Multilingual** — built-in Simplified Chinese / English translation system
 - 🎨 **High-DPI aware** — renders correctly at 175% scaling
 
-## V2 Design Direction (Planned)
+## V2 Development (In Progress)
 
-The following items describe an agreed design direction, **not functionality available in the current release**:
+The working tree contains the first V2 implementation stages (not part of the v1.1.0 release):
 
-- Optional per-session DBC file loading, with a live signal-monitor tab; no built-in DBC editor is planned for now.
-- A four-state DBC decode indicator in the raw-frame table, plus navigation from a decoded signal detail to the matching live signal.
-- Multiple independent session views may share one physical CAN connection. Each view keeps its own filters, DBC, raw-frame table, signal monitor, and tab title; the hardware endpoint is opened only once.
+- Multiple independent session views share one physical CAN connection. Each view keeps its own filters, DBC state, raw-frame table, and tab title; the hardware endpoint is opened only once.
+- Optional per-view DBC loading from the new-session dialog or the DBC tab (choose, replace, reload, unload), with file-level diagnostics.
+- A four-state DBC decode column in the raw-frame table with tooltips, accessibility text, and batched recomputation of existing rows. Unknown enum values and physical-range warnings do not masquerade as structural decode failures.
+- A live per-view DBC signal monitor grouped by message → signal, searchable by message ID/message name/signal name, with physical value, unit, raw value/enum and last-update columns. Never-received signals show “Not Received”; signals not updated for 2 seconds are marked stale.
+- A per-view history message list (latest 5000 frames, newest at the bottom) with double-click frame signal details: decoded signals, enum text, raw values and bit definitions, plus a collapsible raw CAN frame section.
+- Two-step raw→DBC navigation: double-click a raw frame or history row to open its signal detail, then double-click a decoded signal to switch to the DBC tab and locate/highlight the matching monitor row. Unmatched (`?`) or structurally invalid (`×`) frames expose no navigable signals; partially decoded (`!`) frames expose only their successfully decoded signals.
+
+Still in progress: workspace and SessionManager persistence, plus stress/regression validation (stage 6).
 
 See the [V2 Design Specification](doc/PROJECT_DESIGN.md) for current architecture, status semantics, unresolved decisions, implementation phases, and acceptance criteria.
 
@@ -127,7 +132,10 @@ See [BUILD.md](BUILD.md) for detailed steps; the short version:
 ### Steps
 
 ```bash
-# 1. Clone the dependency libraries (libs/ is not tracked, you must prepare it manually)
+# 1. Initialize the dbclib submodule (fork branch qcananalyzer-v2)
+git submodule update --init --recursive
+
+# 2. Clone the other dependency libraries (libs/ is not tracked, you must prepare them manually)
 mkdir -p libs && cd libs
 git clone --depth 1 --branch 4.5.0 https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git
 git clone --depth 1 https://github.com/Simsys/qhexedit2.git
@@ -136,7 +144,7 @@ cd ..
 ```
 
 ```bash
-# 2. Pull LFS assets and add the missing ADS version header (required for qmake builds)
+# 3. Pull LFS assets and add the missing ADS version header (required for qmake builds)
 git lfs pull
 cp ci/ads_version.h libs/Qt-Advanced-Docking-System/src/ads_version.h
 ```
@@ -198,7 +206,7 @@ mingw32-make -j   # Windows MinGW
 
 ```plaintext
 QCanAnalyzer/
-├── doc/PROJECT_DESIGN.md       # Current architecture and planned DBC/shared-connection design
+├── doc/PROJECT_DESIGN.md       # Current architecture and V2 design/progress
 ├── QCanAnalyzer.pro           # Qt project
 ├── main.cpp                   # Entry point (high DPI + Fusion style + icon)
 ├── mainwindow.h/.cpp/.ui      # Main window (StackedWidget: welcome page ↔ dock area)
@@ -225,7 +233,8 @@ QCanAnalyzer/
 ├── pic/                       # Screenshots
 └── libs/
     ├── Qt-Advanced-Docking-System/  # Docking framework (clone it yourself)
-    └── qhexedit2/                   # Hex editor (clone it yourself)
+    ├── qhexedit2/                   # Hex editor (clone it yourself)
+    └── dbclib/                      # DBC parser (git submodule, fork branch qcananalyzer-v2)
 ```
 
 ## Adding Another CAN Device

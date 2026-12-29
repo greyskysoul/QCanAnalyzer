@@ -21,6 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           lfs: true
+          submodules: recursive
 
       - name: Pull Git LFS files
         shell: pwsh
@@ -90,6 +91,48 @@ jobs:
           mingw32-make "-j$jobs"
           Pop-Location
 
+      - name: Build and run shared connection core tests
+        shell: pwsh
+        run: |
+          $env:QTDIR = "$env:RUNNER_TEMP\Qt\5.15.2\mingw81_64"
+          $env:PATH = "$env:RUNNER_TEMP\Qt\Tools\mingw810_64\bin;$env:QTDIR\bin;$env:PATH"
+          New-Item -ItemType Directory build-connection-tests | Out-Null
+          Push-Location build-connection-tests
+          qmake ..\tests\connection_core_test.pro
+          mingw32-make -j4
+          .\connection_core_test.exe
+          if ($LASTEXITCODE -ne 0) { throw "connection core tests failed" }
+          Pop-Location
+
+      - name: Build and run DBC core tests
+        shell: pwsh
+        run: |
+          $env:QTDIR = "$env:RUNNER_TEMP\Qt\5.15.2\mingw81_64"
+          $env:PATH = "$env:RUNNER_TEMP\Qt\Tools\mingw810_64\bin;$env:QTDIR\bin;$env:PATH"
+          New-Item -ItemType Directory build-dbc-tests | Out-Null
+          Push-Location build-dbc-tests
+          qmake "CONFIG+=release" ..\tests\dbc_core_test.pro
+          mingw32-make -j4
+          if ($LASTEXITCODE -ne 0) { throw "DBC core test build failed" }
+          .\dbc_core_test.exe
+          if ($LASTEXITCODE -ne 0) { throw "DBC core tests failed" }
+          Pop-Location
+
+      - name: Build and run session DBC widget tests
+        shell: pwsh
+        run: |
+          $env:QTDIR = "$env:RUNNER_TEMP\Qt\5.15.2\mingw81_64"
+          $env:PATH = "$env:RUNNER_TEMP\Qt\Tools\mingw810_64\bin;$env:QTDIR\bin;$env:PATH"
+          $env:QT_QPA_PLATFORM = "offscreen"
+          New-Item -ItemType Directory build-session-tests | Out-Null
+          Push-Location build-session-tests
+          qmake "CONFIG+=release" ..\tests\session_dbc_test.pro
+          mingw32-make -j4
+          if ($LASTEXITCODE -ne 0) { throw "session DBC test build failed" }
+          .\session_dbc_test.exe
+          if ($LASTEXITCODE -ne 0) { throw "session DBC tests failed" }
+          Pop-Location
+
       - name: Package (windeployqt + device DLLs)
         shell: pwsh
         run: |
@@ -124,6 +167,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           lfs: true
+          submodules: recursive
 
       - name: Pull Git LFS files
         run: |
@@ -188,6 +232,26 @@ jobs:
           cd build
           qmake "CONFIG+=release" ../QCanAnalyzer.pro
           make -j$(nproc)
+
+      - name: Build and run shared connection core tests
+        run: |
+          export QTDIR=$HOME/Qt/5.15.2/gcc_64
+          export PATH=$QTDIR/bin:$PATH
+          mkdir -p build-connection-tests
+          cd build-connection-tests
+          qmake ../tests/connection_core_test.pro
+          make -j$(nproc)
+          ./connection_core_test
+
+      - name: Build and run DBC core tests
+        run: |
+          export QTDIR=$HOME/Qt/5.15.2/gcc_64
+          export PATH=$QTDIR/bin:$PATH
+          mkdir -p build-dbc-tests
+          cd build-dbc-tests
+          qmake CONFIG+=release ../tests/dbc_core_test.pro
+          make -j$(nproc)
+          ./dbc_core_test
 
       - name: Package (AppImage)
         run: |

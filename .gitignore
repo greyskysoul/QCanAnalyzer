@@ -29,7 +29,8 @@ Makefile*
 moc_*.cpp
 ui_*.h
 build/
-libs/
+libs/*
+!libs/dbclib/
 *.pro.user
 qrc_*.cpp
 Thumbs.db
@@ -78,4 +79,3 @@ aqtinstall.log
 # Third-party binaries (tracked via Git LFS)
 !third_party/**/*.dll
 !third_party/**/*.a
-

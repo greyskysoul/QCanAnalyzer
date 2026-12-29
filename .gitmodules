@@ -1,0 +1,4 @@
+[submodule "libs/dbclib"]
+	path = libs/dbclib
+	url = https://github.com/greyskysoul/dbclib.git
+	branch = qcananalyzer-v2

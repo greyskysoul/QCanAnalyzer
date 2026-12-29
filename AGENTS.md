@@ -4,7 +4,7 @@ Qt/C++ 多会话 CAN / CAN-FD 总线调试分析工具。功能特性、支持�
 
 ## 构建
 
-首次构建前必须先准备 `libs/`——它被 `.gitignore` 整体忽略，不会随克隆出现在工作区（ADS 需固定 tag 4.5.0，另需 qhexedit2 与 ADS 缺失的 `ads_version.h`）：
+首次构建前必须先准备 `libs/`：`libs/dbclib` 是 git submodule（fork `greyskysoul/dbclib` 的 `qcananalyzer-v2` 分支），先执行 `git submodule update --init --recursive`；其余依赖被 `.gitignore` 忽略，需手动准备（ADS 需固定 tag 4.5.0，另需 qhexedit2 与 ADS 缺失的 `ads_version.h`）：
 
 ```bash
 mkdir -p libs && cd libs
@@ -27,23 +27,49 @@ mingw32-make -j        # Windows/MinGW；Linux 用 make -j$(nproc)
 - `CONFIG(debug, ...)` 才编译 `can/mockcanadapter.cpp`（无硬件测试用）；Release 构建**不含** MockCAN。
 - CI（[.github/workflows/build.yml](.github/workflows/build.yml)）只验证 Qt 5.15.2 + MinGW/GCC，**没有 Qt6 构建**。
 
+## 回归测试
+
+三个独立子工程（均不在 `QCanAnalyzer.pro` 内），在 qmake 影子目录构建：
+
+```bash
+# 共享连接：同一 endpoint 只 open 一次、订阅、冲突与 TX 分发
+qmake CONFIG+=release ../../tests/connection_core_test.pro && mingw32-make -j
+./connection_core_test.exe
+
+# DBC 核心：向量、四态、诊断、失败加载
+qmake CONFIG+=release ../../tests/dbc_core_test.pro && mingw32-make -j
+./dbc_core_test.exe
+
+# 会话视图：DBC 列显示、原子切换、失败保留旧库、历史分批重算
+qmake CONFIG+=release ../../tests/session_dbc_test.pro && mingw32-make -j
+QT_QPA_PLATFORM=offscreen ./session_dbc_test.exe   # Windows 上 exe 直接在构建目录
+```
+
+- fixture 在 `tests/fixtures/`；测试 .pro 通过 `DBC_FIXTURE_DIR` 指向它，并把 `libs/dbclib` 源码直接编入。
+- 会话视图测试无需硬件，使用测试内 `FakeAdapter`；它依赖 Qt Widgets，Windows 建议设 `QT_QPA_PLATFORM=offscreen` 避免弹窗（会打印找不到字体的警告，不影响检查）。
+- 阶段 5 基线：`dbc_core_test` 119 项、`session_dbc_test` 209 项、`connection_core_test` 76 项均 0 失败。改 DBC 语义后先跑这三组，再跑完整应用 Release 构建。
+
 ## 架构
 
 ```
 MainWindow (QStackedWidget: 欢迎页 / CDockManager)
-└── CanManager                 // 只管理会话与 dock 标签组，不持有适配器
-    └── CanSessionWidget × N   // 每个会话独占一个适配器（以 widget 为 parent）
-        └── CanInterface 子类：PcanAdapter / GsUsbAdapter / ZcanFdAdapter /
-                               ZcanAdapter / SocketCanAdapter / MockCanAdapter
+└── CanManager                     // 管理视图与 dock 标签组，持有 CanConnectionManager
+    ├── CanConnectionManager       // endpoint -> CanConnection；唯一 open/close 所有者
+    │   └── CanConnection × M      // 每个物理 endpoint 一个适配器，向 N 个订阅者广播
+    │       └── CanInterface 子类：PcanAdapter / GsUsbAdapter / ZcanFdAdapter /
+    │                              ZcanAdapter / SocketCanAdapter / MockCanAdapter
+    └── CanSessionWidget × N       // 每个视图订阅一个 CanConnection，独立过滤/表格/发送请求
 ```
 
 - `can/caninterface.h` 是唯一的抽象点，子类必须实现 `scanDevices / open / close / isOpen / sendMessage / adapterName`；可选覆写 `isAlive / availableSendChannels / setSendChannel / currentSendChannel`。
 - 适配器只用两个信号上报：`messageReceived(CanMessage)` 与 `errorOccurred(QString)`。**没有异常、没有错误码约定**（仅 `sendMessage` 返回 `bool`）。
 - **`CanMessage::dlc` 一律是数据字节数**，而各厂商 SDK 的 DLC 字段往往是编码值（0~15）。收包用 `canFdDlcToLen()` 归一化成字节数，发包用 `canFdLenToDlc()` 转回编码；FD 帧的字节数只能是 0~8/12/16/20/24/32/48/64。
 - **波特率分仲裁域与数据域**：`open()` 的 `baud` 是仲裁域（`CanBaudRate`，值即 PCAN 编码），`dataBaud` 是数据域（`CanDataBaudRate`，值即 Hz）。`CanDataBaudRate::None` 表示经典 CAN，同时充当 CAN-FD 开关。只有 ZCANFD 与 gs_usb 会真正配置数据域；MockCAN 用它决定是否产生 FD 长帧；PCAN/ZCAN 是经典 CAN 适配器、SocketCAN 由内核按 `ip link` 配置，三者按设计忽略该参数。
-- `CanSessionWidget` **不反向依赖** `CanManager`；适配器由它在 `connectDevice()` 中惰性 `new` 并缓存，切换类型时复用实例。
+- `CanSessionWidget` **不反向依赖** `CanManager`；它不再创建或打开适配器，而是绑定 `CanConnection` 并订阅 `frameReceived / frameTransmitted / errorOccurred / connectionLost`。适配器由 `CanConnection` 拥有，`CanConnectionManager` 保证同一 endpoint 只打开一次，并在参数冲突时显式拒绝。
+- 视图发送必须经 `CanConnection::sendMessage()`；成功发送只产生一次共享 `frameTransmitted` 事件并广播给所有订阅视图（包括发送方），视图中不要重复插入表格。
+- endpoint key 由适配器类型、通道和设备身份组成；`CanEndpointKey` / `CanConnectionParams` 定义在 `can/canendpoint.h`。最后一个订阅视图解除后才关闭并释放适配器。
 - 收包全部在 GUI 线程：轮询用 `QTimer`（PCAN/ZCAN 1ms、gs_usb 2ms），只有 SocketCAN 用 `QSocketNotifier`。**没有接收线程、没有互斥锁**——不要假设存在后台线程，也不要在 GUI 线程引入阻塞调用（现存唯一例外是 `gsusbadapter.cpp` Bus-Off 恢复中的 `QThread::msleep(10)`）。
-- 断线检测：`CanSessionWidget` 用 500ms 定时器轮询 `isAlive()`。只有 gs_usb（设备时间戳）与 PCAN（`CAN_GetStatus`）真正探测硬件，ZCAN/ZCANFD/SocketCAN 是 `return m_opened`，拔线不会被发现。
+- 断线检测：`CanConnection` 用 500ms 定时器轮询 `isAlive()` 并广播给所有订阅视图。只有 gs_usb（设备时间戳）与 PCAN（`CAN_GetStatus`）真正探测硬件，ZCAN/ZCANFD/SocketCAN 是 `return m_opened`，拔线不会被发现。
 
 ## 约定
 
@@ -54,7 +80,7 @@ MainWindow (QStackedWidget: 欢迎页 / CDockManager)
 - **平台守卫**：C++ 中用 `#ifndef Q_OS_LINUX`（非 Linux 分支）/`#ifdef Q_OS_LINUX`，Debug 用 `#ifdef QT_DEBUG`，与 `.pro` 的 `win32` / `unix:!macx` / `CONFIG(debug, ...)` 块保持一致。
 - 命名与风格：成员 `m_camelCase`，4 空格缩进，头文件 `#ifndef XXX_H` 保护。无 `.clang-format` / lint 配置。
 - 样式分散在各 widget 的 `setStyleSheet()`；`style.qss`（编译进资源）只管 `QCheckBox` 指示器，改它收益有限。
-- `third_party/` 是原样引入的厂商 SDK/驱动，**不要修改**；`libs/` 是需手工克隆的上游依赖，同样不入库。
+- `third_party/` 是原样引入的厂商 SDK/驱动，**不要修改**；`libs/` 除 `dbclib` submodule 外仍是需手工克隆的上游依赖，不入库。
 
 ## 常见陷阱
 
@@ -64,6 +90,7 @@ MainWindow (QStackedWidget: 欢迎页 / CDockManager)
 - `.pro` 中关于 ZCANFD「由 `QLibrary` 动态加载」的注释与实现不符，**实际是静态 API 直接调用**（只有 PCAN 用 `QLibrary`）。以代码为准。
 - 高码率收包路径是明确的性能风险点：适配器逐帧 `emit`，`onMessageReceived` 同步 `insertRow`，表格上限 5000 行，通道使能与软过滤都是逐条线性扫描，**没有批量/节流刷新**。优化前先定位真实瓶颈（另见文末「已知设计问题」）。
 - 文档与实现曾多处不一致，已在 2026-09 校正 `README.md` / `BUILD.md`；若再发现偏差，**以代码和 `.pro` 为准**。
+- **`libs/dbclib/include/dbc/signalgroup.h` 的形参名叫 `signals`**，与 Qt 的 `signals` 宏冲突。把 dbclib 头包含在 Qt 头之后时，须先 `#undef signals`（见 `dbc/dbcdatabase.cpp`）；不要把它引入公共 Qt 头文件。DBC 上下文中的 `tr()` 用 `DbcDatabase::tr()`（`Q_DECLARE_TR_FUNCTIONS`）。
 
 ## 新增一个 CAN 适配器
 
@@ -73,17 +100,20 @@ MainWindow (QStackedWidget: 欢迎页 / CDockManager)
 2. `can/caninterface.h` — 在 `CanAdapterType` 追加枚举值（`MockCan` 之前）。
 3. `QCanAnalyzer.pro` — 加入 `SOURCES`/`HEADERS`；平台专属代码放进对应的 `win32` / `unix:!macx` 块。
 4. `ui/sessionconfigdialog.cpp` — 适配器下拉框 `addItem()` + `scanDevices()` 的 switch（按类型创建栈上临时适配器，只调 `scanDevices`）。
-5. `ui/cansessionwidget.h/.cpp` — 成员指针 + `connectDevice()` 的 switch；新实例必须经 `linkSignals()` 连接信号，不要重复连接。
-6. `can/canmanager.cpp` — 会话标签标题的 switch（`xxxAdapter::channelName(channel)`）。
+5. `can/canmanager.cpp` — `createAdapter()` 工厂 switch（共享连接创建适配器）。
+6. `can/canmanager.cpp` — `defaultDeviceName()` 的 switch（默认标题/设备身份；`xxxAdapter::channelName(channel)`）。
 
 ## 热点文件
 
 | 文件 | 为什么重要 |
 | --- | --- |
-| `ui/cansessionwidget.cpp` | 功能主体：收发、报文表格、软过滤、周期/批量发送、CSV 导出 |
+| `ui/cansessionwidget.cpp` | 功能主体：收发、报文表格、软过滤、周期/批量发送、CSV 导出、DBC 实时信号监视、历史消息列表与 raw→DBC 导航 |
+| `ui/framesignaldialog.cpp` | 单帧信号详情窗口：成功解码信号、物理值/单位/枚举/原始值/位定义、可展开 CAN 原始信息；双击信号触发导航 |
 | `can/caninterface.h` | 适配器抽象基类、`CanAdapterType`/`CanBaudRate` 枚举、波特率字符串互转 |
 | `can/canmessage.h` | `CanMessage` 与 `canFdDlcToLen` / `canFdLenToDlc`（DLC 编解码互转） |
-| `can/canmanager.cpp` | 会话 / dock 标签组生命周期（`m_closingSessions` 防重入，统一 `deleteLater`） |
+| `can/canmanager.cpp` | 视图 / dock 标签组生命周期、共享连接获取/释放、创建视图和默认标题 |
+| `can/canconnection.h` / `can/canconnectionmanager.h` | 共享连接所有权、订阅、健康检查、endpoint 复用与参数冲突处理 |
+| `dbc/dbcdatabase.h/.cpp` | DBC 加载、自建 ID+帧格式索引、位提取、mux、四态与诊断；不依赖库内解码状态 |
 | `ui/sessionconfigdialog.cpp` | 新建会话对话框；全项目唯一做设备扫描的 UI |
 | `main.cpp` | 高 DPI、Fusion 主题、`--lang` 参数、加载全局 qss |
 
@@ -91,17 +121,19 @@ MainWindow (QStackedWidget: 欢迎页 / CDockManager)
 
 - **SocketCAN 的 `msg.channel` 恒为 0**：`scanDevices()` 把接口下标写进 `CanDeviceInfo::channel`，但回包统一标 0，多接口会话无法区分来源。
 
-## V2 已确认设计（尚未实现）
+## V2 实现进度与已确认设计
 
-> 下列条目是 V2 大版本的设计基线，不得写成当前已实现能力。完整需求、架构、验收标准和待讨论事项见 [doc/PROJECT_DESIGN.md](doc/PROJECT_DESIGN.md)。
+> 共享连接核心、会话视图绑定、创建视图复用已有连接与独立标题、DBC 生命周期与 raw 四态、DBC 实时信号监视/历史消息/raw→DBC 导航已实现（阶段 2/3/4/5）；其余未标注条目仍是设计基线，不得写成当前已实现能力。完整需求、架构、验收标准和待讨论事项见 [doc/PROJECT_DESIGN.md](doc/PROJECT_DESIGN.md)。
 
-- **不内置 DBC 编辑器**；提供 DBC 文件解析和实时信号监视。`ihedvall/dbclib` 仅保留为候选库，尚未决定集成。
-- 会话新建时可选 DBC；会话打开后在 DBC Tab 中也可选择/更换。未加载 DBC 时，Tab 中文件选择区域保持可用，其他区域遮罩。
-- DBC Tab 是实时信号监视页。raw 帧双击显示该帧的成功解码信号详情；在详情中双击信号后，切换到 DBC Tab 并定位/高亮对应项。
-- 生效 DBC 时，raw 帧表显示四态结果：`?` 无匹配报文定义、`✓` 完整成功、`×` 结构解码失败、`!` 部分解析/警告。匹配键包括 CAN ID 与标准/扩展格式。未知枚举值、超出物理范围和 checksum/CRC 不应误报为结构解码失败；DBC 通常不定义任意校验算法。
-- **目标会话是视图，不再拥有底层适配器**：一个物理接口/通道由共享连接对象只打开一次，多个会话视图订阅同一帧流；过滤器、DBC、raw 表和信号状态仍是每个视图独立的。
-- 关闭单个视图只解除订阅；最后一个视图关闭时才关闭接口。物理连接参数（波特率、CAN-FD 等）由共享连接统一持有，不得被某个视图静默改写。
-- 新建视图可设置独立的 dock 标签标题；默认标题应可区分同一设备上的多个视图。
+- **不内置 DBC 编辑器**；提供 DBC 文件解析和实时信号监视。解析库为 git submodule [`greyskysoul/dbclib`](https://github.com/greyskysoul/dbclib) 的 `qcananalyzer-v2` 分支（固定提交 `c255613`）；应用层 `dbc/dbcdatabase` 已实现加载/索引/校验/位提取/四态，Linux/GCC CI 实测仍待完成。
+- **DBC 生命周期（已实现）**：新建会话时可选 DBC；视图内 DBC 页可选择/替换/重新加载/卸载；未加载时只显示文件选择区与引导，加载失败保留旧库（首次失败不激活，可重试）。
+- **DBC 实时信号监视（已实现，阶段 5）**：DBC 页按 message → signal 树展示所有定义信号（报文分组默认折叠），支持按报文 ID、报文名、信号名搜索；显示物理值/单位/原始值/枚举/最近更新时间和 `未收到`/`实时`/`陈旧`（2 秒未更新）状态。监视状态由 100ms 定时器批量刷新 dirty 行，不给每帧全量刷新。加载/切换/卸载 DBC 会重置监视值，历史行重算不回填实时值。
+- **历史消息列表（已实现）**：DBC 页底部历史表与视图 raw 表同源（同一 `m_rowRecords`，上限 5000，最新在底部），每条被该视图过滤器接受的 RX/TX 帧一行；切换 DBC 时按批次同步重算解析状态。
+- **帧信号详情与导航（已实现）**：双击 raw 帧或历史消息打开非模态 `FrameSignalDialog`（`ui/framesignaldialog.cpp`），只列出成功解出的信号，含物理值/单位/枚举/原始值/位定义，CAN 帧原始信息在默认折叠的可展开区域；双击详情信号会清空信号搜索、切到 DBC 页、展开分组并定位/短暂高亮目标信号。`?`/`×` 帧没有可导航信号，`!` 帧只能导航实际解出的信号。
+- 生效 DBC 时，raw 帧表显示四态结果：`?` 无匹配报文定义、`✓` 完整成功、`×` 结构解码失败、`!` 部分解析/警告（已实现，含 tooltip/颜色/可访问文本、隐藏列与分批重算）。匹配键包括 CAN ID 与标准/扩展格式。未知枚举值、超出物理范围和 checksum/CRC 不应误报为结构解码失败；DBC 通常不定义任意校验算法。
+- **目标会话是视图，不再拥有底层适配器（已实现）**：一个物理接口/通道由共享连接对象只打开一次，多个会话视图订阅同一帧流；过滤器、DBC、raw 表和信号状态仍是每个视图独立的。
+- 关闭单个视图只解除订阅；最后一个视图关闭时才关闭接口（已实现）。物理连接参数（波特率、CAN-FD 等）由共享连接统一持有，不得被某个视图静默改写。
+- 新建视图可设置独立的 dock 标签标题；默认标题应可区分同一设备上的多个视图（已实现）。
 - 多视图 RX/TX 分发须避免重复打开设备和重复显示发送回显；实时解码/UI 刷新应批量或限频，不能简单复制每帧 `QTableWidget::insertRow()` 到所有视图。
 
-实现这些目标前应抽离连接所有权和订阅生命周期，**不要只允许多个 `CanSessionWidget` 各自对同一 endpoint 调用 `open()`**。当前“每会话拥有一个适配器”的架构描述和新增适配器注册清单在重构完成前仍描述现状；重构落地后必须同步更新本文件。
+共享连接所有权和订阅生命周期已经抽离；后续不要在视图中重新引入 adapter 的 `open()/close()` 或重复创建适配器。DBC 生命周期、诊断、raw 四态、实时信号监视/历史消息/raw→DBC 导航已实现，不要重复实现或绕开 `DbcDatabase`；工作区与 SessionManager 尚未实现。

@@ -1,0 +1,12 @@
+VERSION "1.0"
+
+NS_ :
+
+BS_:
+
+BU_: ECU
+
+BO_ 32 MixedFloat: 8 ECU
+ SG_ Good : 0|8@1+ (1,0) [0|255] "" ECU
+ SG_ HalfFloat : 8|16@1+ (1,0) [0|0] "" ECU
+ SIG_VALTYPE_ 32 HalfFloat : 1;

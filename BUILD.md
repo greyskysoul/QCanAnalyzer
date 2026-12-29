@@ -26,7 +26,13 @@
 
 ### 2. 克隆第三方依赖
 
-`libs/` 被 `.gitignore` 整体忽略，不会随克隆出现，必须手动准备：
+`libs/dbclib` 是 git submodule（fork: `greyskysoul/dbclib`，分支 `qcananalyzer-v2`），克隆主仓库后需初始化：
+
+```bash
+git submodule update --init --recursive
+```
+
+`libs/` 下其余依赖仍被 `.gitignore` 忽略，必须手动准备：
 
 ```bash
 mkdir -p libs && cd libs
@@ -134,7 +140,8 @@ QCanAnalyzer/
 │   └── cansessionwidget.h/.cpp/.ui     # CAN 会话面板 (收发/表格/软过滤/CSV导出)
 ├── libs/                     # 需自行克隆，不入库
 │   ├── Qt-Advanced-Docking-System/  # tag 4.5.0
-│   └── qhexedit2/                   # 发送区十六进制编辑器
+│   ├── qhexedit2/                   # 发送区十六进制编辑器
+│   └── dbclib/                      # DBC 解析库（git submodule，fork 分支 qcananalyzer-v2）
 └── pic/                      # 截图
 ```
 

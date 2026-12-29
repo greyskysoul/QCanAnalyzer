@@ -1,7 +1,7 @@
 # QCanAnalyzer V2 详细设计说明
 
 > 更新日期：2026-12-29
-> 版本定位：这是面向下一次 **V2 大功能更新**的设计规格，不是当前 v1.1.0 的功能说明，也不代表 V2 已开始实现或承诺发布日期。
+> 版本定位：这是面向下一次 **V2 大功能更新**的设计规格，不是已发布 v1.1.0 的功能说明，也不代表 V2 已完成或承诺发布日期；当前工作区已落地阶段 2/3/4/5。
 > 标记约定：**已确认**表示用户已确认方向；**建议默认**表示推荐方案、仍可讨论；**待讨论**表示实现前需要产品决策。
 
 ## 1. 项目定位
@@ -16,23 +16,28 @@ QCanAnalyzer 是基于 Qt Widgets、C++17 和 qmake 的 Windows / Linux CAN 与 
 MainWindow
 └── CanManager
     ├── 管理 CanSessionWidget 和对应 dock 标签生命周期
-    └── 当前不持有 CAN 适配器
-        └── CanSessionWidget × N
-            ├── 每个会话当前独占/持有自己的 CanInterface 子类实例
-            └── PcanAdapter / GsUsbAdapter / ZcanFdAdapter /
-                ZcanAdapter / SocketCanAdapter / MockCanAdapter
+    └── CanConnectionManager
+        └── CanConnection × M（每个物理 endpoint 一个）
+            ├── 唯一的 CanInterface 子类实例（Pcan / GsUsb / ZcanFd /
+            │   Zcan / SocketCan / MockCan）
+            └── CanSessionWidget × N（订阅该连接的视图）
+                ├── 视图独立标题 / 过滤器 / raw 表 / 发送
+                └── 可选的 DbcDatabase（视图独立持有）
 ```
 
-- `CanInterface` 是适配器抽象点；会话通过它打开、关闭、查询状态和发送报文。
-- 当前 `CanSessionWidget::connectDevice()` 按适配器类型创建/复用本会话的适配器实例，并由会话打开设备；关闭会话时该适配器随之关闭。
-- `CanManager` 只管理会话 widget 和 dock；新建 dock 的标题当前主要取设备名。
+- `CanInterface` 是适配器抽象点；`CanConnection` 拥有唯一适配器实例并负责 open/close、状态与错误广播。
+- `CanConnectionManager` 保证同一物理 endpoint 只创建并打开一次；共享参数冲突会显式拒绝。视图发送经 `CanConnection::sendMessage()`，成功发送只生成一个共享 TX 事件并广播。
+- `CanManager` 管理会话 widget、dock 和视图标题；最后一个订阅视图解除后连接才关闭适配器。视图各自拥有标题、过滤、raw 表与 DBC 状态。
 - `CanMessage::dlc` 表示**payload 字节数**，数据缓冲区容量为 64 字节；厂商 SDK 的 DLC 编码由适配器层归一化。
 - 适配器接收和 UI 处理目前都在 GUI 线程：适配器轮询使用 `QTimer`，SocketCAN 使用 `QSocketNotifier`；不要假设已有接收工作线程。
-- 当前 raw 报文表显示时间、方向、ID、通道、类型、DLC 和原始数据；会话内有 ID 软件过滤和原始帧发送区。
+- 当前 raw 报文表显示时间、方向、ID、DBC 解析状态、通道、类型、DLC 和原始数据；无 active DBC 时隐藏 DBC 列。会话内有 ID 软件过滤和原始帧发送区。
+- 每个视图最多持有一个 active DBC，支持新建会话时可选加载以及 DBC 页选择/替换/重新加载/卸载、文件级诊断、raw 历史行分批重算。阶段 5 起 DBC 页是实时信号监视页：按 message → signal 组织并搜索，显示最新物理值/单位/最近更新时间与陈旧状态，带每视图 5000 条历史消息列表；双击 raw 帧或历史消息可打开帧信号详情，双击详情中的信号会切换到 DBC 页定位并高亮。
 
-相关实现入口：[CanInterface](../can/caninterface.h)、[CanMessage](../can/canmessage.h)、[CanManager](../can/canmanager.cpp)、[CanSessionWidget](../ui/cansessionwidget.cpp)、[新建会话对话框](../ui/sessionconfigdialog.cpp)。
+相关实现入口：[CanInterface](../can/caninterface.h)、[CanMessage](../can/canmessage.h)、[CanManager](../can/canmanager.cpp)、[CanConnection](../can/canconnection.cpp)、[CanSessionWidget](../ui/cansessionwidget.cpp)、[DbcDatabase](../dbc/dbcdatabase.h)、[新建会话对话框](../ui/sessionconfigdialog.cpp)。
 
-## 3. V2 已确认需求（尚未实现）
+## 3. V2 已确认需求与落地状态
+
+> 截至 2026-12-29，阶段 2 的共享连接、阶段 3 的多视图/创建流程、阶段 4 的 DBC 生命周期与 raw 四态、阶段 5 的 DBC 实时信号监视/导航已落地；工作区/SessionManager 与阶段 6 压力/回归验证尚未实现。下列条目保留完整需求文本。
 
 ### 3.1 DBC：导入解析，不内置编辑器
 
@@ -41,13 +46,13 @@ MainWindow
 - 新建视图时首次加载 DBC 失败会弹窗提示原因，但仍允许创建 raw 会话；该视图不激活此 DBC，可在 DBC Tab 重试。
 - **V2 首版每个会话视图只支持一个 active DBC**；多 DBC 合并解析作为后期目标，届时需另行定义 ID/报文冲突处理、来源优先级和 UI 管理方式。
 - 没有生效 DBC 时，DBC Tab 的文件选择区域保持可用，其他内容区域显示遮罩/引导；不影响 raw 页面收发。
-- DBC Tab 的方向是**实时信号监视页**，而不是编辑器；主区按 message → signal 分组并可搜索，默认显示所有定义信号，“未收到”信号明确标注，另有每视图最多 5000 条的可滚动历史消息列表。细节见第 8 节。
+- DBC Tab 是**实时信号监视页**（阶段 5 已实现），而不是编辑器；主区按 message → signal 分组并可搜索，默认显示所有定义信号，“未收到”信号明确标注，另有每视图最多 5000 条的可滚动历史消息列表。细节见第 8 节。
 - 会话的 DBC、解析缓存和信号最新值状态彼此独立；同一帧可以在不同会话视图中用不同 DBC 解码。
-- 当前候选解析库为 [`ihedvall/dbclib`](https://github.com/ihedvall/dbclib)，仅是候选，**尚未决定集成或 vendoring**。接入前须验证目标 DBC 覆盖、实际信号解码、Windows/MinGW 与 Linux/GCC 构建，以及现有 qmake 工程的链接成本。
+- **解析库已接入（阶段 4）**：采用维护 fork [`greyskysoul/dbclib`](https://github.com/greyskysoul/dbclib) 的 `qcananalyzer-v2` 分支（固定提交 `c255613`，基于上游 `8c111ec`，含 MinGW 8.1 与空 Network 修复），以 git submodule 放在 `libs/dbclib` 并由 qmake 直接编译。应用层 `DbcDatabase` 每次用全新 `DbcFile` 解析、按 `(CAN ID, 标准/扩展格式)` 建索引，并自行完成 payload/位域校验、位提取、mux 活动分支、范围/枚举与诊断，不直接依赖库内的解码/查找路径。Linux/GCC CI 实测与更大语料回归仍待完成。
 
 ### 3.2 raw 帧 DBC 解析状态
 
-生效 DBC 时，raw 帧表增加解析状态列。匹配应使用 **CAN ID + 标准/扩展帧格式**，不能只比较数值 ID。
+**已实现（阶段 4）**：生效 DBC 时 raw 帧表显示解析状态列；无 active DBC 时该列隐藏。匹配使用 **CAN ID + 标准/扩展帧格式**，不只比较数值 ID。状态列具备四色、tooltip 与 Qt 可访问文本；切换 DBC 后对已有 raw 行按 128 行为一批重算。
 
 | 状态 | 含义 | 典型情况 |
 | --- | --- | --- |
@@ -60,6 +65,8 @@ MainWindow
 
 ### 3.3 raw 帧到信号监视的导航
 
+**已实现（阶段 5）**。以下为已确认交互：
+
 采用已确认的两步交互：
 
 1. 在 raw 页面双击帧，显示该帧的信号详情（只列出成功解出的信号及其值/单位/枚举）。
@@ -67,7 +74,11 @@ MainWindow
 
 不匹配或结构解码失败的帧没有可供此导航的成功信号；若为 `!` 部分解析，只允许从实际成功解出的信号跳转。
 
+实现细节：帧信号详情是非模态窗口，可同时打开多帧；CAN 帧原始信息（时间、方向、ID/帧格式、DLC、通道、原始数据）放在默认折叠的可展开区域。详情按当前 active DBC 重新解释该历史帧（而不是取实时最新值），因此切换 DBC 后即使批量重算尚未处理到该行，信号名与位定义也一致。从历史消息列表双击同样打开该详情。导航时清空信号搜索、展开目标报文分组、选中目标信号并短暂高亮约 1.6 秒。
+
 ### 3.4 一个物理接口支持多个会话视图
+
+**已实现（阶段 2/3）**，包括共享连接、独立视图过滤器/标题、last-view close、连接级错误广播与 TX 单一事件分发。
 
 目标语义是：**一个物理 CAN 接口/通道只建立一个底层连接，可被多个会话视图订阅**。会话不再拥有独立硬件适配器实例。
 
@@ -241,6 +252,8 @@ MainWindow
 
 ## 8. DBC 实时信号监视页
 
+> 实现状态（2026-12-29）：阶段 5 已实现下列实时值、陈旧标记、搜索、历史消息列表与详情导航。DBC Tab 当前布局为：文件工具栏与解析摘要 → 可折叠的文件级诊断 → 信号监视区（搜索框 + message → signal 树 + 每 100ms 限频刷新 dirty 行）→ 历史消息列表（与 raw 表同源的视图内帧记录，最新在底部）。实时值只在收到新帧时更新；加载/切换/卸载 DBC 会重置监视状态为“未收到”，历史行重算不会回填实时值。未收到 → `未收到`，收到后 2 秒未更新 → `陈旧`（保留最近值与最近更新时间）；监听定时器 100ms 扫描一次。
+
 已确认该 Tab 的主要职责是**实时值监视**，不是编辑器。已确认的首屏组织如下：
 
 - 文件工具栏：文件名/路径、选择或替换、重新加载、卸载、解析摘要/诊断数量。
@@ -251,23 +264,23 @@ MainWindow
 - 监视缓存按 session view 隔离。两会话可以读同一底层 RX 流，但分别使用不同 DBC、过滤器和信号状态。
 - 无 DBC 时，只有文件选择工具栏可交互，内容区显示遮罩说明；加载失败时展示解析错误及重试入口。
 
-监视界面布局随工作区保存；运行时 raw 历史消息和实时信号值不随工作区持久化。
+监视界面布局随工作区保存（工作区尚未实现）；运行时 raw 历史消息和实时信号值不随工作区持久化。
 
 ## 9. 解析库候选评估
 
-当前只将 [`ihedvall/dbclib`](https://github.com/ihedvall/dbclib) 保留为候选，不锁版本、不写进构建依赖、不拷贝代码。其 C++17/MIT 属性、解析/信号 API 和近期提交是评估起点，不代表已通过兼容性或维护性验收。
+2026-12-29 的独立 PoC 结果见 [DBCLIB_POC.md](DBCLIB_POC.md)：上游 [`ihedvall/dbclib`](https://github.com/ihedvall/dbclib) 按现状未通过采用门槛。随后选定维护 fork [`greyskysoul/dbclib`](https://github.com/greyskysoul/dbclib) 的 `qcananalyzer-v2` 分支（固定提交 `c255613`，基于 `8c111ec`，含 MinGW 8.1 与空 Network 修复）作为 V2 集成基线并已以 git submodule 接入 qmake 构建。应用层 `DbcDatabase` wrapper 已落地（阶段 4）：不直接用库内查找/解码，统一由上层校验并提取，采用原子成功加载策略、失败保留旧库；部分语法错误但仍有可用定义的文件按警告启用。仍待完成 Linux/GCC CI 实测与更大语料回归。
 
-**已确认门槛：**完成独立 PoC，并用项目实际 DBC 样本验证解析覆盖、已知信号向量、错误诊断、许可证与 Windows/MinGW、Linux/GCC 集成后，才能决定是否采用；验证前 `dbclib` 仍只是候选，不作为 V2 既定依赖。
+**已确认门槛的执行状态：**独立 PoC 已完成；Windows/MinGW 8.1 已通过；Linux/GCC 集成尚未在本机实测，因此不宣称跨平台验收完成。许可证结论见 PoC 报告：核心库为 MIT，生成的 Bison 解析器带 GPLv3 及 Bison 特殊例外，发布前仍需按仓库实际链接方式复核第三方声明。
 
 **已确认的兼容性策略：**V2 不承诺完整兼容所有 DBC。支持范围以 PoC 和实际样本/已知向量测试结果形成明确矩阵；标准/扩展帧、字节序、有符号数、缩放偏移、枚举、基础 mux 等常用能力优先验证。J1939 PGN、float/double、嵌套 mux、厂商属性等扩展仅在验证通过后承诺；未支持或部分支持时给出可解释诊断。
 
-候选验证至少包含：
+验证与仍需补齐的项：
 
 1. 选取项目实际可能遇到的多个 DBC 样本，检查 message、standard/extended、字节序、signedness、scale/offset、enum、mux、attributes/comments 等支持情况。
 2. 比对 Intel/Motorola、跨字节、有符号、64-bit 和 multiplexed 的已知向量。
 3. 测 malformed/truncated/unsupported DBC 的诊断、部分加载行为和“保持旧 DBC 还是卸载”的调用策略。
 4. 在支持的 Linux/GCC 和 Windows/MinGW 编译器上验证。项目是 qmake 工程；CMake 能构建库不等于能在应用的两个构建目标中无成本集成。
-5. 检查源码、第三方依赖许可证、静态/动态链接和发布包依赖。测试通过前仍可选择换库或自研范围有限的解析器。
+5. 检查源码、第三方依赖许可证、静态/动态链接和发布包依赖。
 
 ## 10. 性能、线程与数据一致性
 
@@ -281,14 +294,16 @@ MainWindow
 
 ## 11. V2 推荐实施阶段
 
-以下是**建议阶段**，不是代码已经开始或开发顺序已经最终批准：
+实施状态（2026-12-29）：阶段 1、2、3、4、5 已完成；阶段 6（压力与回归）尚未完成；工作区与 SessionManager 仍待实现（设计已确认，见第 5.4 节）。
 
-1. **风险验证**：对 dbclib 和真实 DBC 做独立 PoC；建立解码状态边界与基准向量。
-2. **共享连接核心**：抽离 connection manager/connection ownership；明确 endpoint key、attach/detach、参数冲突和 TX 分发；用 fake adapter 测“同一 endpoint 只 open 一次”。
-3. **会话视图与创建流程**：支持新建/复用连接、独立标题和 view 的生命周期；完成 last-view close 与 connection-wide error fan-out。
-4. **DBC 生命周期与 raw 四态**：可选加载/切换 DBC、诊断、历史 raw 行重算、四态 tooltip/颜色/可访问文本。
-5. **信号监视与导航**：实时 DBC Tab、帧信号详情、双击信号定位高亮。
-6. **压力与回归验证**：多 view 高频 traffic、切换/关闭/断线、TX echo 去重；跨平台构建和翻译检查。
+1. **风险验证（完成）**：对 dbclib 和真实 DBC 做独立 PoC；建立解码状态边界与基准向量。
+2. **共享连接核心（完成）**：抽离 connection manager/connection ownership；明确 endpoint key、attach/detach、参数冲突和 TX 分发；用 fake adapter 测“同一 endpoint 只 open 一次”。
+3. **会话视图与创建流程（完成）**：支持新建/复用连接、独立标题和 view 的生命周期；完成 last-view close 与 connection-wide error fan-out。
+4. **DBC 生命周期与 raw 四态（完成）**：可选加载/切换 DBC、诊断、历史 raw 行重算、四态 tooltip/颜色/可访问文本。阶段 4 回归：`tests/dbc_core_test` 112 项检查 0 失败，`tests/session_dbc_test` 82 项检查 0 失败；Windows Qt 5.15.2 + MinGW 8.1 Release 应用构建通过。覆盖 Intel/Motorola、有符号、64-bit、CAN-FD、枚举、mux 活动分支、短/长 payload、位域越界、未知枚举/范围警告、部分解析、切换 DBC、失败保留旧库和 300 行历史分批重算。
+5. **信号监视与导航（完成）**：实时 DBC Tab（搜索、未收到/实时/陈旧、限频刷新）、每视图 5000 条历史消息列表、帧信号详情（含可展开原始信息）、raw/历史帧→信号详情→DBC 信号定位高亮。阶段 5 回归：`tests/dbc_core_test` 119 项、`tests/session_dbc_test` 209 项、`tests/connection_core_test` 76 项均 0 失败；Windows Qt 5.15.2 + MinGW 8.1 Release 应用构建通过。覆盖物理值格式化、实时/陈旧/未收到、mux 活动分支、范围/未知枚举告警、搜索（ID/报文名/信号名）、历史消息与历史值、DBC 切换重置、详情与导航、失败/`!` 帧导航边界。
+6. **压力与回归验证（未开始）**：多 view 高频 traffic、切换/关闭/断线、TX echo 去重；跨平台构建和翻译检查。
+
+阶段 5 之后仍待解决：工作区与独立 SessionManager；Linux/GCC CI 构建及更大真实 DBC 语料回归；多视图高频负载与驱动回显专项验证（阶段 6）；对英文翻译和新增 `.qm` 的发布检查已随本阶段更新。
 
 如实施中发现共享 adapter API 或 DBC 库限制导致设计需改，先更新本规格再动代码；不应把旧架构的“一个 widget 一个 adapter”机械扩展成多次 open。
 

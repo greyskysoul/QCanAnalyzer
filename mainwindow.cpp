@@ -238,21 +238,42 @@ void MainWindow::tileDockAreas(Qt::Orientation orientation)
 
 void MainWindow::onNewSession()
 {
-    SessionConfigDialog dlg(this);
+    SessionConfigDialog dlg(m_canManager, this);
     int channel = 0;
     CanBaudRate baud = CanBaudRate::BR_500K;
     bool isCanFd = false;
     CanDataBaudRate dataBaud = CanDataBaudRate::None;
     int adapterType = 0;
     QString deviceName;
+    QString viewTitle;
+    QString dbcPath;
 
-    if (!dlg.configure(channel, baud, isCanFd, dataBaud, adapterType, deviceName))
+    if (!dlg.configure(channel, baud, isCanFd, dataBaud, adapterType, deviceName, viewTitle, dbcPath))
         return;
 
-    if (!m_canManager->hasSessions())
-        hideWelcomePage();
+    QString error;
+    CanSessionWidget *widget = m_canManager->createSession(
+        channel, baud, isCanFd, adapterType, deviceName, dataBaud, viewTitle, &error);
+    if (!widget) {
+        QMessageBox::warning(this, tr("创建会话失败"),
+                             error.isEmpty() ? tr("无法打开 CAN 设备") : error);
+        if (!m_canManager->hasSessions())
+            showWelcomePage();
+        return;
+    }
 
-    m_canManager->createSession(channel, baud, isCanFd, adapterType, deviceName, dataBaud);
+    if (!dbcPath.isEmpty()) {
+        QString dbcError;
+        if (!widget->loadDbcFile(dbcPath, &dbcError)) {
+            QMessageBox::warning(
+                this, tr("DBC 加载失败"),
+                tr("已创建 raw 会话，但无法启用所选 DBC：\n%1\n\n%2\n\n可在 DBC 页重新选择文件或重试。")
+                    .arg(QDir::toNativeSeparators(dbcPath),
+                         dbcError.isEmpty() ? tr("未知错误") : dbcError));
+        }
+    }
+    if (m_canManager->sessionCount() == 1 && m_welcomeWidget)
+        hideWelcomePage();
     statusBar()->showMessage(
         tr("已创建会话 — 当前共 %1 个会话").arg(m_canManager->sessionCount()), 3000);
 }
@@ -325,6 +346,3 @@ void MainWindow::switchLanguage(const QString &lang)
         setWindowTitle(tr("QCanAnalyzer %1 - CAN Bus Debug Tool").arg(APP_VERSION));
     });
 }
-
-
-
