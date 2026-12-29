@@ -250,4 +250,6 @@ public:
 
 ## 许可证
 
+QCanAnalyzer 项目源代码采用 MIT 许可证。随包提供的 `PCANBasic.dll` 为 PEAK-System 厂商组件；`ControlCAN.dll` 和 `ControlCANFD.dll` 为 ZLG 厂商组件。上述 DLL 的知识产权归各自厂商所有，不属于本项目 MIT 许可证授权范围；其使用及再分发须遵循相应厂商条款。
+
 [MIT](LICENSE)

@@ -26,6 +26,7 @@ v2.0.0 是一次以多会话共享连接、DBC 解码与监视、工作区持久
 - 真机高负载、各厂商驱动回显行为及更大规模真实 DBC 语料尚未完成专项验证；DBC 不承诺兼容所有扩展语法，也不负责 CRC/校验和验证。
 - 本版本不含内置 DBC 编辑器、按 DBC 信号编码发送或多 DBC 合并；每个视图仅支持一个 active DBC。
 - 已知 SocketCAN 限制：接收帧的 channel 当前恒为 0，多接口场景无法据此区分来源。
+- Windows 包中的 `PCANBasic.dll` 为 PEAK-System 厂商组件；`ControlCAN.dll` 与 `ControlCANFD.dll` 为 ZLG 厂商组件，知识产权归各自厂商所有，不属于项目 MIT 许可证授权范围。
 - 构建目标为 Windows/MinGW 与 Linux/GCC；不支持 MSVC 和 macOS。适配器的驱动、断线探测能力和所需运行库因设备而异，请参阅 README 与 BUILD 文档。
 
 ## English
@@ -54,4 +55,5 @@ The repository records a Windows Qt 5.15.2 + MinGW 8.1 Release local baseline of
 - High-load tests on physical adapters, vendor-driver echo behavior, and broader real-world DBC corpus validation remain outstanding. The DBC parser does not claim support for every extension syntax and does not validate CRC/checksums.
 - No built-in DBC editor, DBC-signal-based transmission, or multi-DBC merge is included; each view supports one active DBC.
 - Known SocketCAN limitation: received frames currently report channel 0, so multiple interfaces cannot be distinguished by that field.
+- The Windows package includes `PCANBasic.dll` from PEAK-System and `ControlCAN.dll` / `ControlCANFD.dll` from ZLG. Intellectual property belongs to the respective vendors; these DLLs are not covered by the project's MIT license.
 - Supported build targets are Windows/MinGW and Linux/GCC; MSVC and macOS are not supported. Driver, disconnect-detection, and runtime-library requirements vary by adapter; see the README and BUILD documentation.

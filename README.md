@@ -250,4 +250,6 @@ Then register the adapter in `CanSessionWidget`. A complete integration touches 
 
 ## License
 
+QCanAnalyzer's source code is licensed under MIT. The bundled `PCANBasic.dll` is a PEAK-System component; `ControlCAN.dll` and `ControlCANFD.dll` are ZLG components. Intellectual property in these DLLs belongs to their respective vendors; they are not covered by this project's MIT license. Their use and any redistribution remain subject to the applicable vendor terms.
+
 [MIT](LICENSE)

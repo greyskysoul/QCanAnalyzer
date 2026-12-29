@@ -105,7 +105,7 @@
     </message>
     <message>
         <location line="+7"/>
-        <location filename="ui/cansessionwidget.cpp" line="+1911"/>
+        <location filename="ui/cansessionwidget.cpp" line="+1917"/>
         <source>波特率:</source>
         <translation>Baud Rate:</translation>
     </message>
@@ -1204,12 +1204,12 @@ DBC status: %1 %2</translation>
         <translation>QCanAnalyzer</translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="+253"/>
+        <location filename="mainwindow.cpp" line="+260"/>
         <source>QCanAnalyzer %1 - CAN Bus Debug Tool</source>
         <translation>QCanAnalyzer %1 - CAN Bus Debug Tool</translation>
     </message>
     <message>
-        <location line="-369"/>
+        <location line="-376"/>
         <source>文件(&amp;F)</source>
         <translation>&amp;File</translation>
     </message>
@@ -1230,12 +1230,12 @@ DBC status: %1 %2</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+488"/>
+        <location line="+495"/>
         <source>保存工作区</source>
         <translation>Save Workspace</translation>
     </message>
     <message>
-        <location line="-482"/>
+        <location line="-489"/>
         <source>工作区另存为…</source>
         <translation>Save Workspace As…</translation>
     </message>
@@ -1317,6 +1317,11 @@ DBC status: %1 %2</translation>
         <location line="+3"/>
         <source>多会话管理 · CAN-FD · 实时 DBC 解析 · 历史回溯</source>
         <translation>Multi-session management · CAN-FD · Live DBC decoding · History review</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>PCANBasic.dll 为 PEAK-System 厂商组件；ControlCAN.dll 与 ControlCANFD.dll 为 ZLG 厂商组件。上述 DLL 的知识产权归各自厂商所有，不属于本项目。</source>
+        <translation>PCANBasic.dll is a PEAK-System component; ControlCAN.dll and ControlCANFD.dll are ZLG components. Intellectual property in these DLLs belongs to their respective vendors, not this project.</translation>
     </message>
     <message>
         <location line="+7"/>

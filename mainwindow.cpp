@@ -294,6 +294,13 @@ void MainWindow::setupMenuBar()
         cardLayout->addWidget(featuresTitle);
         cardLayout->addWidget(featuresLabel);
 
+        auto *driverDllNoticeLabel = new QLabel(
+            tr("PCANBasic.dll 为 PEAK-System 厂商组件；ControlCAN.dll 与 ControlCANFD.dll 为 ZLG 厂商组件。上述 DLL 的知识产权归各自厂商所有，不属于本项目。"),
+            card);
+        driverDllNoticeLabel->setObjectName(QStringLiteral("aboutBody"));
+        driverDllNoticeLabel->setWordWrap(true);
+        cardLayout->addWidget(driverDllNoticeLabel);
+
         auto *repoLabel = new QLabel(
             tr("GitHub 项目：<a href=\"%1\">github.com/greyskysoul/QCanAnalyzer</a>")
                 .arg(QStringLiteral("https://github.com/greyskysoul/QCanAnalyzer")), card);

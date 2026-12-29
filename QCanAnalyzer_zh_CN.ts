@@ -105,7 +105,7 @@
     </message>
     <message>
         <location line="+7"/>
-        <location filename="ui/cansessionwidget.cpp" line="+1911"/>
+        <location filename="ui/cansessionwidget.cpp" line="+1917"/>
         <source>波特率:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1101,12 +1101,12 @@ DBC 状态：%1 %2</source>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="mainwindow.cpp" line="+513"/>
+        <location filename="mainwindow.cpp" line="+520"/>
         <source>QCanAnalyzer %1 - CAN Bus Debug Tool</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-369"/>
+        <location line="-376"/>
         <source>文件(&amp;F)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1127,12 +1127,12 @@ DBC 状态：%1 %2</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+488"/>
+        <location line="+495"/>
         <source>保存工作区</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-482"/>
+        <location line="-489"/>
         <source>工作区另存为…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1209,6 +1209,11 @@ DBC 状态：%1 %2</source>
     <message>
         <location line="+3"/>
         <source>多会话管理 · CAN-FD · 实时 DBC 解析 · 历史回溯</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>PCANBasic.dll 为 PEAK-System 厂商组件；ControlCAN.dll 与 ControlCANFD.dll 为 ZLG 厂商组件。上述 DLL 的知识产权归各自厂商所有，不属于本项目。</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1474,7 +1479,7 @@ DBC 状态：%1 %2</source>
     </message>
     <message>
         <location filename="mainwindow.ui" line="+14"/>
-        <location filename="mainwindow.cpp" line="-569"/>
+        <location filename="mainwindow.cpp" line="-576"/>
         <source>QCanAnalyzer</source>
         <translation type="unfinished"></translation>
     </message>
