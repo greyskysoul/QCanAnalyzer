@@ -76,7 +76,7 @@ The working tree contains the first V2 implementation stages (not part of the v1
 - Workspace persistence (File → Open/Save/Save As Workspace): JSON stores each view's endpoint/connection parameters, title, filter settings, DBC path, signal/history splitter sizes and the ADS dock layout, without raw history or live signal values. DBC files inside the workspace directory are stored relative; external ones are absolute. Opening a workspace preflights all endpoints, lets the user replace unavailable endpoints or skip their sessions, and prompts to relocate missing DBC files. Both workspace and session-history JSON record `schemaVersion` and `createdByVersion`; incompatible files are never silently overwritten, compatible backups in the same directory are offered, and rebuilding backs up the original file first.
 - Session Manager (File → Session Manager…): an independent `session-manager.json` under the application configuration directory keeps historical session configurations (absolute DBC paths) and accepts creating a new session, reopening a record, or deleting a record. Records are updated as sessions are created or closed.
 
-Still in progress: stress/regression validation (stage 6) and Linux/GCC CI verification.
+Stage 6 automated stress/regression coverage has been added and passes locally on Windows/MinGW. Still in progress: Linux/GCC CI execution, real hardware/high-rate validation, and driver echo verification.
 
 See the [V2 Design Specification](doc/PROJECT_DESIGN.md) for current architecture, status semantics, unresolved decisions, implementation phases, and acceptance criteria.
 

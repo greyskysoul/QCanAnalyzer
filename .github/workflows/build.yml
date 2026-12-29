@@ -133,6 +133,35 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "session DBC tests failed" }
           Pop-Location
 
+      - name: Build and run persistence tests
+        shell: pwsh
+        run: |
+          $env:QTDIR = "$env:RUNNER_TEMP\Qt\5.15.2\mingw81_64"
+          $env:PATH = "$env:RUNNER_TEMP\Qt\Tools\mingw810_64\bin;$env:QTDIR\bin;$env:PATH"
+          New-Item -ItemType Directory build-persistence-tests | Out-Null
+          Push-Location build-persistence-tests
+          qmake "CONFIG+=release" ..\tests\persistence_test.pro
+          mingw32-make -j4
+          if ($LASTEXITCODE -ne 0) { throw "persistence test build failed" }
+          .\persistence_test.exe
+          if ($LASTEXITCODE -ne 0) { throw "persistence tests failed" }
+          Pop-Location
+
+      - name: Build and run stress regression tests
+        shell: pwsh
+        run: |
+          $env:QTDIR = "$env:RUNNER_TEMP\Qt\5.15.2\mingw81_64"
+          $env:PATH = "$env:RUNNER_TEMP\Qt\Tools\mingw810_64\bin;$env:QTDIR\bin;$env:PATH"
+          $env:QT_QPA_PLATFORM = "offscreen"
+          New-Item -ItemType Directory build-stress-tests | Out-Null
+          Push-Location build-stress-tests
+          qmake "CONFIG+=release" ..\tests\stress_regression_test.pro
+          mingw32-make -j4
+          if ($LASTEXITCODE -ne 0) { throw "stress regression test build failed" }
+          .\stress_regression_test.exe
+          if ($LASTEXITCODE -ne 0) { throw "stress regression tests failed" }
+          Pop-Location
+
       - name: Package (windeployqt + device DLLs)
         shell: pwsh
         run: |
@@ -252,6 +281,38 @@ jobs:
           qmake CONFIG+=release ../tests/dbc_core_test.pro
           make -j$(nproc)
           ./dbc_core_test
+
+      - name: Build and run session DBC widget tests
+        run: |
+          export QTDIR=$HOME/Qt/5.15.2/gcc_64
+          export PATH=$QTDIR/bin:$PATH
+          export QT_QPA_PLATFORM=offscreen
+          mkdir -p build-session-tests
+          cd build-session-tests
+          qmake "CONFIG+=release" ../tests/session_dbc_test.pro
+          make -j$(nproc)
+          ./session_dbc_test
+
+      - name: Build and run persistence tests
+        run: |
+          export QTDIR=$HOME/Qt/5.15.2/gcc_64
+          export PATH=$QTDIR/bin:$PATH
+          mkdir -p build-persistence-tests
+          cd build-persistence-tests
+          qmake "CONFIG+=release" ../tests/persistence_test.pro
+          make -j$(nproc)
+          ./persistence_test
+
+      - name: Build and run stress regression tests
+        run: |
+          export QTDIR=$HOME/Qt/5.15.2/gcc_64
+          export PATH=$QTDIR/bin:$PATH
+          export QT_QPA_PLATFORM=offscreen
+          mkdir -p build-stress-tests
+          cd build-stress-tests
+          qmake "CONFIG+=release" ../tests/stress_regression_test.pro
+          make -j$(nproc)
+          ./stress_regression_test
 
       - name: Package (AppImage)
         run: |

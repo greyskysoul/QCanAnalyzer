@@ -29,7 +29,7 @@ mingw32-make -j        # Windows/MinGW；Linux 用 make -j$(nproc)
 
 ## 回归测试
 
-四个独立子工程（均不在 `QCanAnalyzer.pro` 内），在 qmake 影子目录构建：
+五个独立子工程（均不在 `QCanAnalyzer.pro` 内），在 qmake 影子目录构建：
 
 ```bash
 # 共享连接：同一 endpoint 只 open 一次、订阅、冲突与 TX 分发
@@ -47,11 +47,15 @@ QT_QPA_PLATFORM=offscreen ./session_dbc_test.exe   # Windows 上 exe 直接在�
 # 持久化：工作区/SessionManager JSON、相对/绝对 DBC 路径、版本兼容与备份
 qmake CONFIG+=release ../../tests/persistence_test.pro && mingw32-make -j
 ./persistence_test.exe
+
+# 压力回归：6000 帧三视图、5000 行限容、共享 TX、重算裁剪与析构生命周期
+qmake CONFIG+=release ../../tests/stress_regression_test.pro && mingw32-make -j
+QT_QPA_PLATFORM=offscreen ./stress_regression_test.exe
 ```
 
 - fixture 在 `tests/fixtures/`；测试 .pro 通过 `DBC_FIXTURE_DIR` 指向它，并把 `libs/dbclib` 源码直接编入。
-- 会话视图测试无需硬件，使用测试内 `FakeAdapter`；它依赖 Qt Widgets，Windows 建议设 `QT_QPA_PLATFORM=offscreen` 避免弹窗（会打印找不到字体的警告，不影响检查）。
-- 持久化基线：`dbc_core_test` 119 项、`session_dbc_test` 230 项、`connection_core_test` 76 项、`persistence_test` 116 项均 0 失败。改 DBC 语义或持久化格式后先跑这四组，再跑完整应用 Release 构建。
+- 会话视图/压力测试无需硬件，使用测试内 `FakeAdapter`；它们依赖 Qt Widgets，Windows/Linux CI 都应设 `QT_QPA_PLATFORM=offscreen`（会打印找不到字体的警告，不影响检查）。
+- 当前基线（Windows Qt 5.15.2 + MinGW 8.1 Release）：`connection_core_test` 76 项、`dbc_core_test` 119 项、`session_dbc_test` 230 项、`persistence_test` 116 项、`stress_regression_test` 58 项均 0 失败。改 DBC 语义、共享连接、会话视图生命周期或持久化格式后先跑相关测试，再跑完整应用 Release 构建。
 
 ## 架构
 
@@ -132,7 +136,7 @@ MainWindow (QStackedWidget: 欢迎页 / CDockManager)
 
 ## V2 实现进度与已确认设计
 
-> 共享连接核心、会话视图绑定、创建视图复用已有连接与独立标题、DBC 生命周期与 raw 四态、DBC 实时信号监视/历史消息/raw→DBC 导航、工作区与 SessionManager 持久化已实现（阶段 2/3/4/5 + 持久化）；其余未标注条目仍是设计基线，不得写成当前已实现能力。完整需求、架构、验收标准和待讨论事项见 [doc/PROJECT_DESIGN.md](doc/PROJECT_DESIGN.md)。
+> 共享连接核心、会话视图绑定、创建视图复用已有连接与独立标题、DBC 生命周期与 raw 四态、DBC 实时信号监视/历史消息/raw→DBC 导航、工作区与 SessionManager 持久化、阶段 6 自动化压力/回归均已实现（Windows/MinGW 本地实测通过；Linux/GCC CI 步骤已补齐，尚无本次实跑结果）；其余未标注条目仍是设计基线，不得写成当前已实现能力。完整需求、架构、验收标准和待讨论事项见 [doc/PROJECT_DESIGN.md](doc/PROJECT_DESIGN.md)。
 
 - **不内置 DBC 编辑器**；提供 DBC 文件解析和实时信号监视。解析库为 git submodule [`greyskysoul/dbclib`](https://github.com/greyskysoul/dbclib) 的 `qcananalyzer-v2` 分支（固定提交 `c255613`）；应用层 `dbc/dbcdatabase` 已实现加载/索引/校验/位提取/四态，Linux/GCC CI 实测仍待完成。
 - **DBC 生命周期（已实现）**：新建会话时可选 DBC；视图内 DBC 页可选择/替换/重新加载/卸载；未加载时只显示文件选择区与引导，加载失败保留旧库（首次失败不激活，可重试）。
@@ -146,7 +150,8 @@ MainWindow (QStackedWidget: 欢迎页 / CDockManager)
 - 生效 DBC 时，raw 帧表显示四态结果：`?` 无匹配报文定义、`✓` 完整成功、`×` 结构解码失败、`!` 部分解析/警告（已实现，含 tooltip/颜色/可访问文本、隐藏列与分批重算）。匹配键包括 CAN ID 与标准/扩展格式。未知枚举值、超出物理范围和 checksum/CRC 不应误报为结构解码失败；DBC 通常不定义任意校验算法。
 - **目标会话是视图，不再拥有底层适配器（已实现）**：一个物理接口/通道由共享连接对象只打开一次，多个会话视图订阅同一帧流；过滤器、DBC、raw 表和信号状态仍是每个视图独立的。
 - 关闭单个视图只解除订阅；最后一个视图关闭时才关闭接口（已实现）。物理连接参数（波特率、CAN-FD 等）由共享连接统一持有，不得被某个视图静默改写。
+- 阶段 6 压力回归（已实现测试，Windows/MinGW 通过）：6000 帧三视图、5000 行 raw/history 限容、视图独立过滤、共享 TX 唯一事件且不按 ID/payload/时间猜测丢弃 RX、DBC 重算与历史裁剪并发、最后一个视图直接析构的生命周期。视图析构前必须先断开共享连接信号，避免连接关闭回调重入正在销毁的控件。
 - 新建视图可设置独立的 dock 标签标题；默认标题应可区分同一设备上的多个视图（已实现）。
 - 多视图 RX/TX 分发须避免重复打开设备和重复显示发送回显；实时解码/UI 刷新应批量或限频，不能简单复制每帧 `QTableWidget::insertRow()` 到所有视图。
 
-共享连接所有权和订阅生命周期已经抽离；后续不要在视图中重新引入 adapter 的 `open()/close()` 或重复创建适配器。DBC 生命周期、诊断、raw 四态、实时信号监视/历史消息/raw→DBC 导航、工作区与 SessionManager 持久化已实现，不要重复实现或绕开 `DbcDatabase`/`Persistence` 层；剩余主要是阶段 6 压力/跨平台回归。
+共享连接所有权和订阅生命周期已经抽离；后续不要在视图中重新引入 adapter 的 `open()/close()` 或重复创建适配器。DBC 生命周期、诊断、raw 四态、实时信号监视/历史消息/raw→DBC 导航、工作区与 SessionManager 持久化、阶段 6 自动化压力回归已实现，不要重复实现或绕开 `DbcDatabase`/`Persistence` 层；剩余主要是 Linux/GCC CI 实跑、真机高吞吐/驱动回显验证和更大真实 DBC 语料回归。

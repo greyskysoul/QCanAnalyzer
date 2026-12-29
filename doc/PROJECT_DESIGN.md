@@ -1,7 +1,7 @@
 # QCanAnalyzer V2 详细设计说明
 
 > 更新日期：2026-12-29
-> 版本定位：这是面向下一次 **V2 大功能更新**的设计规格，不是已发布 v1.1.0 的功能说明，也不代表 V2 已完成或承诺发布日期；当前工作区已落地阶段 2/3/4/5 以及工作区/SessionManager 持久化。
+> 版本定位：这是面向下一次 **V2 大功能更新**的设计规格，不是已发布 v1.1.0 的功能说明，也不代表 V2 已完成或承诺发布日期；当前工作区已落地阶段 2/3/4/5、工作区/SessionManager 持久化以及阶段 6 自动化压力/回归（Windows/MinGW 本地通过，Linux/GCC CI 尚待实跑）。
 > 标记约定：**已确认**表示用户已确认方向；**建议默认**表示推荐方案、仍可讨论；**待讨论**表示实现前需要产品决策。
 
 ## 1. 项目定位
@@ -38,7 +38,7 @@ MainWindow
 
 ## 3. V2 已确认需求与落地状态
 
-> 截至 2026-12-29，阶段 2 的共享连接、阶段 3 的多视图/创建流程、阶段 4 的 DBC 生命周期与 raw 四态、阶段 5 的 DBC 实时信号监视/导航、工作区与 SessionManager 持久化已落地；阶段 6 压力/回归验证尚未实现。下列条目保留完整需求文本。
+> 截至 2026-12-29，阶段 2 的共享连接、阶段 3 的多视图/创建流程、阶段 4 的 DBC 生命周期与 raw 四态、阶段 5 的 DBC 实时信号监视/导航、工作区与 SessionManager 持久化已落地；阶段 6 自动化压力/回归已补齐并通过 Windows/MinGW 本地验证，Linux/GCC CI 与真机硬件验证仍待完成。下列条目保留完整需求文本。
 
 ### 3.1 DBC：导入解析，不内置编辑器
 
@@ -299,7 +299,7 @@ MainWindow
 
 ## 11. V2 推荐实施阶段
 
-实施状态（2026-12-29）：阶段 1、2、3、4、5 以及工作区/SessionManager 持久化已完成；阶段 6（压力与回归）尚未完成。
+实施状态（2026-12-29）：阶段 1、2、3、4、5、工作区/SessionManager 持久化以及阶段 6 自动化压力/回归已完成（Windows/MinGW 本地通过）；阶段 6 的 Linux/GCC CI 实跑与真机硬件验证仍待完成。
 
 1. **风险验证（完成）**：对 dbclib 和真实 DBC 做独立 PoC；建立解码状态边界与基准向量。
 2. **共享连接核心（完成）**：抽离 connection manager/connection ownership；明确 endpoint key、attach/detach、参数冲突和 TX 分发；用 fake adapter 测“同一 endpoint 只 open 一次”。
@@ -307,9 +307,9 @@ MainWindow
 4. **DBC 生命周期与 raw 四态（完成）**：可选加载/切换 DBC、诊断、历史 raw 行重算、四态 tooltip/颜色/可访问文本。阶段 4 回归：`tests/dbc_core_test` 112 项检查 0 失败，`tests/session_dbc_test` 82 项检查 0 失败；Windows Qt 5.15.2 + MinGW 8.1 Release 应用构建通过。覆盖 Intel/Motorola、有符号、64-bit、CAN-FD、枚举、mux 活动分支、短/长 payload、位域越界、未知枚举/范围警告、部分解析、切换 DBC、失败保留旧库和 300 行历史分批重算。
 5. **信号监视与导航（完成）**：实时 DBC Tab（搜索、未收到/实时/陈旧、限频刷新）、每视图 5000 条历史消息列表、帧信号详情（含可展开原始信息）、raw/历史帧→信号详情→DBC 信号定位高亮。阶段 5/持久化后的回归：`tests/dbc_core_test` 119 项、`tests/session_dbc_test` 230 项、`tests/connection_core_test` 76 项、`tests/persistence_test` 116 项均 0 失败；Windows Qt 5.15.2 + MinGW 8.1 Release 应用构建通过。覆盖物理值格式化、实时/陈旧/未收到、mux 活动分支、范围/未知枚举告警、搜索（ID/报文名/信号名）、历史消息与历史值、DBC 切换重置、详情与导航、失败/`!` 帧导航边界、视图配置导出/应用、工作区相对/绝对 DBC 路径、schemaVersion 兼容与备份搜索、SessionManager 记录增删改与恢复。
 - **工作区与 SessionManager 持久化（完成）**：工作区 JSON 保存视图配置与 ADS dock 布局；SessionManager 在应用配置目录维护独立历史会话 JSON；文件菜单接入保存/另存/打开工作区与会话管理器；实现 endpoint 预检/替换/跳过、DBC 失效重定位、版本不兼容时备份与兼容备份选择。详见第 5.4 节实现状态。
-6. **压力与回归验证（未开始）**：多 view 高频 traffic、切换/关闭/断线、TX echo 去重；跨平台构建和翻译检查。
+6. **压力与回归验证（自动化已实现，Windows/MinGW 本地通过）**：新增 `tests/stress_regression_test`（58 项检查），覆盖 6000 帧三视图高频流量、raw/history 5000 行限容、独立过滤、共享 TX 唯一事件、相同 RX 不被猜测为回显、DBC 重算与历史裁剪并发，以及最后一个视图直接析构的生命周期；发现并修复了视图析构期间共享连接 `closed` 回调重入已销毁控件的崩溃。Windows 本地基线为 connection 76、dbc 119、session 230、persistence 116、stress 58 项，均 0 失败；6000 帧三视图实测约 4500 帧/秒。Windows/Linux CI 均已纳入 session、persistence、stress 回归，使用 `QT_QPA_PLATFORM=offscreen`；Linux/GCC CI 实跑结果尚未获得，真机硬件高频回显与更大真实语料仍待专项验证。
 
-后续仍待解决：Linux/GCC CI 构建及更大真实 DBC 语料回归；多视图高频负载与驱动回显专项验证（阶段 6）；英文翻译与 `.qm` 已随持久化更新，但跨平台发布检查仍待完成。
+后续仍待解决：Linux/GCC CI 实跑及更大真实 DBC 语料回归；多视图真机高频负载与驱动回显专项验证；英文翻译与 `.qm` 已随持久化更新，但跨平台发布检查仍待完成。
 
 如实施中发现共享 adapter API 或 DBC 库限制导致设计需改，先更新本规格再动代码；不应把旧架构的“一个 widget 一个 adapter”机械扩展成多次 open。
 

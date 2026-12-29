@@ -120,6 +120,12 @@ CanSessionWidget::CanSessionWidget(int sessionId, QWidget *parent)
 CanSessionWidget::~CanSessionWidget()
 {
     // 连接由 CanConnectionManager 共享管理；析构只停止本视图的发送定时器。
+    // 先断开连接信号：QObject::destroyed 会触发最后的订阅者自动解除订阅，
+    // 共享连接随之关闭并广播 closed，此时不能再回调正在销毁的视图控件。
+    if (m_connection) {
+        disconnect(m_connection, nullptr, this, nullptr);
+        m_connection = nullptr;
+    }
     m_frameTimer->stop();
     delete ui;
 }
