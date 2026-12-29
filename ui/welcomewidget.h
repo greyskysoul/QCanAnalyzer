@@ -16,7 +16,9 @@ public:
     ~WelcomeWidget();
 
 signals:
+    void loadWorkspaceRequested();
     void newSessionRequested();
+    void openSessionRequested();
 
 protected:
     void paintEvent(QPaintEvent *event) override;

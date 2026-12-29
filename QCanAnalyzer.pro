@@ -152,6 +152,7 @@ HEADERS += \
     persistence/workspacefile.h \
     persistence/sessionmanager.h \
     ui/cansessionwidget.h \
+    ui/dbcstatusicons.h \
     ui/framesignaldialog.h \
     ui/persistencecontroller.h \
     ui/endpointresolutiondialog.h \

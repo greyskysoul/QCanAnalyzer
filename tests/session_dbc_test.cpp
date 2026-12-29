@@ -1,6 +1,7 @@
 #include "can/canconnection.h"
 #include "can/caninterface.h"
 #include "ui/cansessionwidget.h"
+#include "ui/dbcstatusicons.h"
 #include "ui/framesignaldialog.h"
 
 #include <QApplication>
@@ -9,6 +10,7 @@
 #include <QElapsedTimer>
 #include <QEvent>
 #include <QFont>
+#include <QImage>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
@@ -38,6 +40,24 @@ void check(bool ok, const char *what)
         ++g_failures;
         std::fprintf(stderr, "FAIL: %s\n", what);
     }
+}
+
+bool hasDbcStatusIcon(const QTableWidgetItem *item, DbcDecodeStatus status)
+{
+    return item && item->text().isEmpty() && !item->icon().isNull()
+        && item->data(Qt::UserRole).toInt() == static_cast<int>(status);
+}
+
+bool dbcStatusIconHasBackground(DbcDecodeStatus status, const QColor &color)
+{
+    const QImage icon(dbcStatusIconResourcePath(status));
+    if (icon.isNull())
+        return false;
+    const QColor sample = icon.pixelColor(6, 3);
+    return qAbs(sample.red() - color.red()) <= 1
+        && qAbs(sample.green() - color.green()) <= 1
+        && qAbs(sample.blue() - color.blue()) <= 1
+        && sample.alpha() >= 250;
 }
 
 bool waitFor(const std::function<bool()> &predicate, int timeoutMs = 1500)
@@ -271,19 +291,21 @@ void testDbcLifecycleAndRawStatus()
     check(statusLabel->text().contains(QStringLiteral("5 个报文")),
           "active summary reports message count");
 
-    // Recompute existing history: 0x123 is not in core_vectors -> '?'.
+    // Recompute existing history: 0x123 is not in core_vectors.
     check(waitFor([&]() {
-              return table->item(0, CanSessionWidget::ColDbc)
-                  && table->item(0, CanSessionWidget::ColDbc)->text() == QStringLiteral("?");
+              return hasDbcStatusIcon(table->item(0, CanSessionWidget::ColDbc),
+                                      DbcDecodeStatus::NoMatch);
           }),
-          "existing unmatched row recomputes to question mark");
+          "existing unmatched row recomputes to help icon");
     QTableWidgetItem *oldItem = table->item(0, CanSessionWidget::ColDbc);
     check(oldItem && oldItem->toolTip().contains(QStringLiteral("无匹配")),
           "DBC status has no-match tooltip");
     check(oldItem && !oldItem->data(Qt::AccessibleTextRole).toString().isEmpty(),
           "DBC status has accessible text");
-    check(oldItem && oldItem->foreground().color() == QColor(QStringLiteral("#7f8c8d")),
-          "no-match status uses gray");
+    check(oldItem && !oldItem->icon().isNull()
+              && dbcStatusIconHasBackground(DbcDecodeStatus::NoMatch,
+                                            QColor(QStringLiteral("#7f8c8d"))),
+          "no-match icon uses gray rounded background");
 
     // New frames decode immediately in all four states.
     fixture.adapter()->emitFrame(makeFrame(0x100, 8, 0x2A));
@@ -293,9 +315,9 @@ void testDbcLifecycleAndRawStatus()
     QTableWidgetItem *okItem = table->item(1, CanSessionWidget::ColDbc);
     QTableWidgetItem *shortItem = table->item(2, CanSessionWidget::ColDbc);
     QTableWidgetItem *longItem = table->item(3, CanSessionWidget::ColDbc);
-    check(okItem && okItem->text() == QStringLiteral("✓"), "valid frame shows check mark");
-    check(shortItem && shortItem->text() == QStringLiteral("×"), "short frame shows cross");
-    check(longItem && longItem->text() == QStringLiteral("!"), "long frame shows exclamation");
+    check(hasDbcStatusIcon(okItem, DbcDecodeStatus::Ok), "valid frame shows check icon");
+    check(hasDbcStatusIcon(shortItem, DbcDecodeStatus::Invalid), "short frame shows close icon");
+    check(hasDbcStatusIcon(longItem, DbcDecodeStatus::Partial), "long frame shows warning icon");
     check(okItem && okItem->toolTip().contains(QStringLiteral("CoreStd")),
           "check tooltip names matched message");
     check(shortItem && shortItem->toolTip().contains(QStringLiteral("短于")),
@@ -305,12 +327,15 @@ void testDbcLifecycleAndRawStatus()
     check(shortItem && shortItem->data(Qt::AccessibleDescriptionRole).toString()
                           .contains(QStringLiteral("短于")),
           "failure tooltip is exposed as accessible description");
-    check(okItem && okItem->foreground().color() == QColor(QStringLiteral("#2e7d32")),
-          "ok status uses green");
-    check(shortItem && shortItem->foreground().color() == QColor(QStringLiteral("#c62828")),
-          "invalid status uses red");
-    check(longItem && longItem->foreground().color() == QColor(QStringLiteral("#b26a00")),
-          "partial status uses amber");
+    check(okItem && dbcStatusIconHasBackground(DbcDecodeStatus::Ok,
+                                               QColor(QStringLiteral("#2e7d32"))),
+          "ok icon uses green rounded background");
+    check(shortItem && dbcStatusIconHasBackground(DbcDecodeStatus::Invalid,
+                                                  QColor(QStringLiteral("#c62828"))),
+          "invalid icon uses red rounded background");
+    check(longItem && dbcStatusIconHasBackground(DbcDecodeStatus::Partial,
+                                                 QColor(QStringLiteral("#b26a00"))),
+          "partial icon uses amber rounded background");
     saveOptionalScreenshot(fixture.widget.get(), tabs, 0, QStringLiteral("raw-tab.png"));
     saveOptionalScreenshot(fixture.widget.get(), tabs, 1, QStringLiteral("dbc-tab.png"));
     tabs->setCurrentIndex(0);
@@ -320,15 +345,15 @@ void testDbcLifecycleAndRawStatus()
           "switch to id_collision succeeds");
     check(tree->topLevelItemCount() == 2, "switched DBC rebuilds signal tree");
     check(waitFor([&]() {
-              return table->item(0, CanSessionWidget::ColDbc)
-                  && table->item(0, CanSessionWidget::ColDbc)->text() == QStringLiteral("✓");
+              return hasDbcStatusIcon(table->item(0, CanSessionWidget::ColDbc),
+                                      DbcDecodeStatus::Ok);
           }),
-          "existing 0x123 row recomputes to check after switch");
+          "existing 0x123 row recomputes to check icon after switch");
     check(waitFor([&]() {
-              return table->item(1, CanSessionWidget::ColDbc)
-                  && table->item(1, CanSessionWidget::ColDbc)->text() == QStringLiteral("?");
+              return hasDbcStatusIcon(table->item(1, CanSessionWidget::ColDbc),
+                                      DbcDecodeStatus::NoMatch);
           }),
-          "existing 0x100 row recomputes to question mark after switch");
+          "existing 0x100 row recomputes to help icon after switch");
 
     // Failed replacement preserves the active database and row statuses.
     const QString activeBefore = fixture.widget->activeDbcPath();
@@ -343,7 +368,7 @@ void testDbcLifecycleAndRawStatus()
           "failed replacement keeps DBC column visible");
     check(pathEdit->text().endsWith(QStringLiteral("id_collision.dbc")),
           "failed replacement keeps old file path displayed");
-    check(table->item(0, CanSessionWidget::ColDbc)->text() == QStringLiteral("✓"),
+    check(hasDbcStatusIcon(table->item(0, CanSessionWidget::ColDbc), DbcDecodeStatus::Ok),
           "failed replacement keeps prior row status");
 
     // Unload clears active DBC and hides statuses but preserves raw history.
@@ -371,15 +396,16 @@ void testDbcLifecycleAndRawStatus()
     check(waitFor([&]() {
               for (int row = 4; row < table->rowCount(); ++row) {
                   QTableWidgetItem *item = table->item(row, CanSessionWidget::ColDbc);
-                  if (!item || item->text() != QStringLiteral("✓"))
-                      return false;
+                   if (!hasDbcStatusIcon(item, DbcDecodeStatus::Ok))
+                       return false;
               }
               return true;
           }, 3000),
           "batched recompute updates every existing row");
     for (int row : {0, 1, 2, 3}) {
-        check(table->item(row, CanSessionWidget::ColDbc)->text() == QStringLiteral("?"),
-              "unmatched old row becomes question mark under new DBC");
+        check(hasDbcStatusIcon(table->item(row, CanSessionWidget::ColDbc),
+                               DbcDecodeStatus::NoMatch),
+              "unmatched old row gets help icon under new DBC");
     }
 }
 
@@ -456,7 +482,8 @@ void testSignalMonitorStatesAndSearch()
         makeFrameWithBytes(0x100, QByteArray::fromHex("2AF401BC7A12345A")));
     check(table->rowCount() == 1, "raw frame recorded before DBC load");
     check(historyTable->rowCount() == 1, "history tracks frames without active DBC");
-    check(historyTable->item(0, CanSessionWidget::HistDbc)->text().isEmpty(),
+    check(historyTable->item(0, CanSessionWidget::HistDbc)->text().isEmpty()
+              && historyTable->item(0, CanSessionWidget::HistDbc)->icon().isNull(),
           "history DBC status empty without active DBC");
 
     check(fixture.widget->loadDbcFile(fixturePath("core_vectors.dbc"), &error),
@@ -504,9 +531,8 @@ void testSignalMonitorStatesAndSearch()
 
     // History recomputation after loading a DBC must not fabricate live values.
     check(waitFor([&]() {
-              return historyTable->item(0, CanSessionWidget::HistDbc)
-                  && historyTable->item(0, CanSessionWidget::HistDbc)->text()
-                         == QStringLiteral("✓");
+              return hasDbcStatusIcon(historyTable->item(0, CanSessionWidget::HistDbc),
+                                      DbcDecodeStatus::Ok);
           }),
           "history row recomputed after DBC load");
     check(historyTable->item(0, CanSessionWidget::HistName)->text()
@@ -794,8 +820,9 @@ void testFrameDetailNavigationAndHistory()
     check(detailLeS16 && detailLeS16->text(1) == QStringLiteral("40"),
           "detail formats scaled physical value");
     check(detailSummary->text().contains(QStringLiteral("CoreStd"))
-              && detailSummary->text().contains(QStringLiteral("✓")),
-          "detail summary names message and DBC status");
+              && detailSummary->text().contains(QStringLiteral("dbc_status/ok.png"))
+              && detailSummary->text().contains(QStringLiteral("DBC 结构解码成功")),
+          "detail summary shows status icon and accessible text");
     check(emptyLabel->isHidden(), "empty explanation hidden when signals exist");
     check(warningLabel->isHidden(), "warning label hidden for clean frame");
     check(rawEdit->isHidden(), "raw frame info collapsed by default");
@@ -899,8 +926,9 @@ void testFrameDetailNavigationAndHistory()
               "partial frame explains the length warning");
         closeDetail(dialog);
     }
-    check(historyTable->item(4, CanSessionWidget::HistDbc)->text() == QStringLiteral("!"),
-          "history row shows the partial status");
+    check(hasDbcStatusIcon(historyTable->item(4, CanSessionWidget::HistDbc),
+                           DbcDecodeStatus::Partial),
+          "history row shows the partial warning icon");
     dialog = openDetail(historyTable, 4);
     if (dialog) {
         detailTree = dialog->findChild<QTreeWidget *>(QStringLiteral("frameSignalTree"));

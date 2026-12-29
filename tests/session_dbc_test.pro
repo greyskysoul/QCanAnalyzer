@@ -42,10 +42,13 @@ HEADERS += \
     $$PWD/../can/canconnection.h \
     $$PWD/../dbc/dbcdatabase.h \
     $$PWD/../ui/cansessionwidget.h \
+    $$PWD/../ui/dbcstatusicons.h \
     $$PWD/../ui/framesignaldialog.h \
     $$QHEXEDIT_ROOT/qhexedit.h \
     $$QHEXEDIT_ROOT/chunks.h \
     $$QHEXEDIT_ROOT/commands.h \
     $$QHEXEDIT_ROOT/color_manager.h
+
+RESOURCES += $$PWD/../resources.qrc
 
 FORMS += $$PWD/../ui/cansessionwidget.ui

@@ -280,17 +280,6 @@ DecodeOneResult decodeOne(const DbcSignalDefinition &def, const quint8 *payload,
 
 } // namespace
 
-QString dbcDecodeStatusSymbol(DbcDecodeStatus status)
-{
-    switch (status) {
-    case DbcDecodeStatus::NoMatch: return QStringLiteral("?");
-    case DbcDecodeStatus::Ok:      return QStringLiteral("✓");
-    case DbcDecodeStatus::Partial: return QStringLiteral("!");
-    case DbcDecodeStatus::Invalid: return QStringLiteral("×");
-    }
-    return QStringLiteral("?");
-}
-
 QString dbcFormatPhysicalValue(const DbcSignalDefinition &def, double value)
 {
     if (!std::isfinite(value))

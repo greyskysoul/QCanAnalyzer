@@ -16,13 +16,11 @@
 
 /// raw 帧在 active DBC 下的四个解析状态。
 enum class DbcDecodeStatus {
-    NoMatch,  // ? 当前 DBC 中没有匹配的报文定义
-    Ok,       // ✓ 匹配成功，当前有效信号全部成功解码
-    Partial,  // ! 匹配成功，但只有部分信号可解码或存在警告
-    Invalid   // × 匹配成功，但 payload 不足或定义结构无效
+    NoMatch,  // 当前 DBC 中没有匹配的报文定义
+    Ok,       // 匹配成功，当前有效信号全部成功解码
+    Partial,  // 匹配成功，但只有部分信号可解码或存在警告
+    Invalid   // 匹配成功，但 payload 不足或定义结构无效
 };
-
-QString dbcDecodeStatusSymbol(DbcDecodeStatus status);
 
 enum class DbcSignalType {
     SignedInteger,

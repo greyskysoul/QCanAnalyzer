@@ -1,4 +1,5 @@
 #include "cansessionwidget.h"
+#include "dbcstatusicons.h"
 #include "framesignaldialog.h"
 #include "ui_cansessionwidget.h"
 #include <QEvent>
@@ -16,7 +17,10 @@
 #include <QTextStream>
 #include <QDateTime>
 #include <QFont>
+#include <QIcon>
 #include <QPlainTextEdit>
+#include <QStyle>
+#include <QStyledItemDelegate>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
 #include <QToolButton>
@@ -24,6 +28,40 @@
 #include "qhexedit.h"
 
 namespace {
+
+class CenteredIconDelegate final : public QStyledItemDelegate
+{
+public:
+    explicit CenteredIconDelegate(QObject *parent = nullptr)
+        : QStyledItemDelegate(parent)
+    {
+    }
+
+    void paint(QPainter *painter, const QStyleOptionViewItem &option,
+               const QModelIndex &index) const override
+    {
+        QStyleOptionViewItem backgroundOption(option);
+        backgroundOption.icon = QIcon();
+        backgroundOption.text.clear();
+        backgroundOption.features &= ~QStyleOptionViewItem::HasDecoration;
+        QStyle *style = option.widget ? option.widget->style() : QApplication::style();
+        style->drawControl(QStyle::CE_ItemViewItem, &backgroundOption,
+                           painter, option.widget);
+
+        const QIcon icon = qvariant_cast<QIcon>(index.data(Qt::DecorationRole));
+        if (icon.isNull())
+            return;
+
+        QSize iconSize = option.decorationSize;
+        if (!iconSize.isValid() || iconSize.isEmpty())
+            iconSize = QSize(18, 18);
+        iconSize = icon.actualSize(iconSize);
+        const QPoint topLeft(option.rect.center().x() - iconSize.width() / 2,
+                             option.rect.center().y() - iconSize.height() / 2);
+        icon.paint(painter, QRect(topLeft, iconSize), Qt::AlignCenter,
+                   QIcon::Normal, QIcon::Off);
+    }
+};
 
 QString buttonStyle(const char *background, const char *hover)
 {
@@ -42,17 +80,6 @@ const char *const kBlue       = "#2196F3";
 const char *const kBlueHover  = "#0b7dda";
 const char *const kGray       = "#607d8b";
 const char *const kGrayHover  = "#455a64";
-
-QColor dbcStatusColor(DbcDecodeStatus status)
-{
-    switch (status) {
-    case DbcDecodeStatus::NoMatch: return QColor("#7f8c8d");
-    case DbcDecodeStatus::Ok:      return QColor("#2e7d32");
-    case DbcDecodeStatus::Partial: return QColor("#b26a00");
-    case DbcDecodeStatus::Invalid: return QColor("#c62828");
-    }
-    return QColor("#7f8c8d");
-}
 
 } // namespace
 
@@ -132,6 +159,8 @@ void CanSessionWidget::setupUi()
     ui->rxTable->horizontalHeader()->resizeSection(ColId, 100);
     ui->rxTable->horizontalHeader()->setSectionResizeMode(ColDbc, QHeaderView::Fixed);
     ui->rxTable->horizontalHeader()->resizeSection(ColDbc, 40);
+    ui->rxTable->setItemDelegateForColumn(
+        ColDbc, new CenteredIconDelegate(ui->rxTable));
     ui->rxTable->horizontalHeader()->setSectionResizeMode(ColCh, QHeaderView::Fixed);
     ui->rxTable->horizontalHeader()->resizeSection(ColCh, 45);
     ui->rxTable->horizontalHeader()->setSectionResizeMode(ColType, QHeaderView::Fixed);
@@ -141,6 +170,7 @@ void CanSessionWidget::setupUi()
     ui->rxTable->horizontalHeader()->setSectionResizeMode(ColData, QHeaderView::Stretch);
     ui->rxTable->horizontalHeader()->setStretchLastSection(false);
     ui->rxTable->verticalHeader()->setDefaultSectionSize(24);
+    ui->rxTable->setIconSize(QSize(18, 18));
     ui->rxTable->setColumnHidden(ColDbc, true);
 
     ui->saveBtn->setFixedWidth(qRound(55 * scale));
@@ -240,12 +270,15 @@ void CanSessionWidget::setupUi()
     ui->dbcHistoryTable->horizontalHeader()->resizeSection(HistId, 100);
     ui->dbcHistoryTable->horizontalHeader()->setSectionResizeMode(HistDbc, QHeaderView::Fixed);
     ui->dbcHistoryTable->horizontalHeader()->resizeSection(HistDbc, 40);
+    ui->dbcHistoryTable->setItemDelegateForColumn(
+        HistDbc, new CenteredIconDelegate(ui->dbcHistoryTable));
     ui->dbcHistoryTable->horizontalHeader()->setSectionResizeMode(HistName, QHeaderView::Interactive);
     ui->dbcHistoryTable->horizontalHeader()->resizeSection(HistName, 120);
     ui->dbcHistoryTable->horizontalHeader()->setSectionResizeMode(HistDlc, QHeaderView::Fixed);
     ui->dbcHistoryTable->horizontalHeader()->resizeSection(HistDlc, 45);
     ui->dbcHistoryTable->horizontalHeader()->setSectionResizeMode(HistData, QHeaderView::Stretch);
     ui->dbcHistoryTable->verticalHeader()->setDefaultSectionSize(22);
+    ui->dbcHistoryTable->setIconSize(QSize(18, 18));
     ui->dbcHistoryTable->setSortingEnabled(false);
     connect(ui->dbcHistoryTable, &QTableWidget::itemDoubleClicked,
             this, &CanSessionWidget::onHistoryMessageDoubleClicked);
@@ -390,6 +423,16 @@ void CanSessionWidget::unloadDbc()
     m_dbcRecomputeRow = 0;
     for (RowRecord &record : m_rowRecords)
         record.decode = DbcDecodeResult();
+    for (int row = 0; row < ui->rxTable->rowCount(); ++row) {
+        if (QTableWidgetItem *item = ui->rxTable->item(row, ColDbc)) {
+            item->setText(QString());
+            item->setIcon(QIcon());
+            item->setToolTip(QString());
+            item->setData(Qt::UserRole, QVariant());
+            item->setData(Qt::AccessibleTextRole, QVariant());
+            item->setData(Qt::AccessibleDescriptionRole, QVariant());
+        }
+    }
     resetDbcMonitor();
     clearHistoryDbcColumns();
     updateDbcUi();
@@ -801,6 +844,8 @@ void CanSessionWidget::onSaveClicked()
             auto *item = ui->rxTable->item(row, col);
             if (item) {
                 QString text = item->text();
+                if (col == ColDbc)
+                    text = item->data(Qt::AccessibleTextRole).toString();
                 if (col == ColData && !text.isEmpty())
                     out << "\"" << text << "\"";
                 else
@@ -1378,7 +1423,9 @@ void CanSessionWidget::applyDbcToHistoryRow(int row, const DbcDecodeResult &resu
     QTableWidgetItem *nameItem = ensureItem(HistName);
     if (!m_dbc) {
         statusItem->setText(QString());
+        statusItem->setIcon(QIcon());
         statusItem->setToolTip(QString());
+        statusItem->setData(Qt::UserRole, QVariant());
         statusItem->setData(Qt::AccessibleTextRole, QVariant());
         statusItem->setData(Qt::AccessibleDescriptionRole, QVariant());
         nameItem->setText(QString());
@@ -1393,23 +1440,20 @@ void CanSessionWidget::applyDbcToHistoryRow(int row, const DbcDecodeResult &resu
     case DbcDecodeStatus::Invalid: title = tr("DBC 结构解码失败"); break;
     }
 
-    const QString symbol = dbcDecodeStatusSymbol(result.status);
-    QString tooltip = QStringLiteral("%1 %2").arg(symbol, title);
+    QString tooltip = title;
     if (!result.messageName.isEmpty())
         tooltip += tr("\n报文：%1").arg(result.messageName);
     for (const QString &warning : result.warnings)
         tooltip += QStringLiteral("\n• ") + warning;
 
-    statusItem->setText(symbol);
+    statusItem->setText(QString());
+    statusItem->setIcon(dbcStatusIcon(result.status));
     statusItem->setTextAlignment(Qt::AlignCenter);
-    statusItem->setForeground(dbcStatusColor(result.status));
-    QFont font = statusItem->font();
-    font.setBold(true);
-    statusItem->setFont(font);
     statusItem->setToolTip(tooltip);
     statusItem->setData(Qt::AccessibleTextRole,
-                        tr("DBC 解析状态：%1 %2").arg(symbol, title));
+                        tr("DBC 解析状态：%1 %2").arg(title, QString()).trimmed());
     statusItem->setData(Qt::AccessibleDescriptionRole, tooltip);
+    statusItem->setData(Qt::UserRole, static_cast<int>(result.status));
     nameItem->setText(result.messageName);
 }
 
@@ -1418,7 +1462,9 @@ void CanSessionWidget::clearHistoryDbcColumns()
     for (int row = 0; row < ui->dbcHistoryTable->rowCount(); ++row) {
         if (QTableWidgetItem *item = ui->dbcHistoryTable->item(row, HistDbc)) {
             item->setText(QString());
+            item->setIcon(QIcon());
             item->setToolTip(QString());
+            item->setData(Qt::UserRole, QVariant());
             item->setData(Qt::AccessibleTextRole, QVariant());
             item->setData(Qt::AccessibleDescriptionRole, QVariant());
         }
@@ -1550,6 +1596,16 @@ void CanSessionWidget::applyDbcToRow(int row, const DbcDecodeResult &result)
         ui->rxTable->setItem(row, ColDbc, item);
     }
 
+    if (!m_dbc) {
+        item->setText(QString());
+        item->setIcon(QIcon());
+        item->setToolTip(QString());
+        item->setData(Qt::UserRole, QVariant());
+        item->setData(Qt::AccessibleTextRole, QVariant());
+        item->setData(Qt::AccessibleDescriptionRole, QVariant());
+        return;
+    }
+
     QString title;
     switch (result.status) {
     case DbcDecodeStatus::NoMatch: title = tr("无匹配的 DBC 报文定义"); break;
@@ -1558,22 +1614,20 @@ void CanSessionWidget::applyDbcToRow(int row, const DbcDecodeResult &result)
     case DbcDecodeStatus::Invalid: title = tr("DBC 结构解码失败"); break;
     }
 
-    const QString symbol = dbcDecodeStatusSymbol(result.status);
-    QString tooltip = QStringLiteral("%1 %2").arg(symbol, title);
+    QString tooltip = title;
     if (!result.messageName.isEmpty())
         tooltip += tr("\n报文：%1").arg(result.messageName);
     for (const QString &warning : result.warnings)
         tooltip += QStringLiteral("\n• ") + warning;
 
-    item->setText(symbol);
-    item->setForeground(dbcStatusColor(result.status));
-    QFont font = item->font();
-    font.setBold(true);
-    item->setFont(font);
+    item->setText(QString());
+    item->setIcon(dbcStatusIcon(result.status));
+    item->setTextAlignment(Qt::AlignCenter);
     item->setToolTip(tooltip);
     item->setData(Qt::AccessibleTextRole,
-                  tr("DBC 解析状态：%1 %2").arg(symbol, title));
+                  tr("DBC 解析状态：%1 %2").arg(title, QString()).trimmed());
     item->setData(Qt::AccessibleDescriptionRole, tooltip);
+    item->setData(Qt::UserRole, static_cast<int>(result.status));
 }
 
 void CanSessionWidget::restartDbcRecompute()

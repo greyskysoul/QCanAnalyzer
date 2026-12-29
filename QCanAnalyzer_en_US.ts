@@ -105,7 +105,7 @@
     </message>
     <message>
         <location line="+7"/>
-        <location filename="ui/cansessionwidget.cpp" line="+1857"/>
+        <location filename="ui/cansessionwidget.cpp" line="+1911"/>
         <source>波特率:</source>
         <translation>Baud Rate:</translation>
     </message>
@@ -126,7 +126,7 @@
     </message>
     <message>
         <location line="+13"/>
-        <location filename="ui/cansessionwidget.cpp" line="-1302"/>
+        <location filename="ui/cansessionwidget.cpp" line="-1313"/>
         <source>未连接</source>
         <translation>Disconnected</translation>
     </message>
@@ -295,8 +295,8 @@ Multiple conditions separated by comma</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location filename="ui/cansessionwidget.cpp" line="-364"/>
-        <location line="+535"/>
+        <location filename="ui/cansessionwidget.cpp" line="-377"/>
+        <location line="+548"/>
         <source> ms</source>
         <translation> ms</translation>
     </message>
@@ -338,7 +338,7 @@ Multiple conditions separated by comma</translation>
     </message>
     <message>
         <location line="+9"/>
-        <location filename="ui/cansessionwidget.cpp" line="+220"/>
+        <location filename="ui/cansessionwidget.cpp" line="+222"/>
         <source>未加载 DBC</source>
         <translation>No DBC loaded</translation>
     </message>
@@ -426,47 +426,47 @@ Multiple conditions separated by comma</translation>
         <translation type="vanished">Details</translation>
     </message>
     <message>
-        <location filename="ui/cansessionwidget.cpp" line="-500"/>
+        <location filename="ui/cansessionwidget.cpp" line="-502"/>
         <source>⚠ %1</source>
         <translation>⚠ %1</translation>
     </message>
     <message>
-        <location line="-353"/>
-        <location line="+565"/>
+        <location line="-366"/>
+        <location line="+578"/>
         <source>标准数据帧</source>
         <translation>Standard Data Frame</translation>
     </message>
     <message>
-        <location line="-564"/>
-        <location line="+565"/>
+        <location line="-577"/>
+        <location line="+578"/>
         <source>扩展数据帧</source>
         <translation>Extended Data Frame</translation>
     </message>
     <message>
-        <location line="-564"/>
-        <location line="+565"/>
+        <location line="-577"/>
+        <location line="+578"/>
         <source>远程帧</source>
         <translation>Remote Frame</translation>
     </message>
     <message>
-        <location line="-532"/>
-        <location line="+535"/>
+        <location line="-545"/>
+        <location line="+548"/>
         <source>最快</source>
         <translation>Fastest</translation>
     </message>
     <message>
-        <location line="-425"/>
-        <location line="+431"/>
+        <location line="-435"/>
+        <location line="+441"/>
         <source>SocketCAN (请用 ip link 命令设置波特率)</source>
         <translation>SocketCAN (use ip link to set baud rate)</translation>
     </message>
     <message>
-        <location line="-354"/>
+        <location line="-364"/>
         <source>没有可重新加载的 DBC 文件</source>
         <translation>There is no DBC file to reload.</translation>
     </message>
     <message>
-        <location line="+108"/>
+        <location line="+118"/>
         <location line="+91"/>
         <source>CH%1</source>
         <translation>CH%1</translation>
@@ -483,7 +483,7 @@ Multiple conditions separated by comma</translation>
         <translation>● Connected</translation>
     </message>
     <message>
-        <location line="+277"/>
+        <location line="+279"/>
         <source>选择 DBC 文件</source>
         <translation>Select DBC File</translation>
     </message>
@@ -727,40 +727,40 @@ Choose a .dbc file to view definitions and file-level diagnostics. Raw RX/TX is 
         <translation type="vanished"> · %1 enumeration entries</translation>
     </message>
     <message>
-        <location line="+98"/>
-        <location line="+165"/>
+        <location line="+100"/>
+        <location line="+174"/>
         <source>无匹配的 DBC 报文定义</source>
         <translation>No matching DBC message definition</translation>
     </message>
     <message>
-        <location line="-164"/>
-        <location line="+165"/>
+        <location line="-173"/>
+        <location line="+174"/>
         <source>DBC 结构解码成功</source>
         <translation>DBC structural decode succeeded</translation>
     </message>
     <message>
-        <location line="-164"/>
-        <location line="+165"/>
+        <location line="-173"/>
+        <location line="+174"/>
         <source>DBC 部分解析或存在警告</source>
         <translation>DBC partially decoded or has warnings</translation>
     </message>
     <message>
-        <location line="-164"/>
-        <location line="+165"/>
+        <location line="-173"/>
+        <location line="+174"/>
         <source>DBC 结构解码失败</source>
         <translation>DBC structural decode failed</translation>
     </message>
     <message>
-        <location line="-159"/>
-        <location line="+165"/>
+        <location line="-169"/>
+        <location line="+174"/>
         <source>
 报文：%1</source>
         <translation>
 Message: %1</translation>
     </message>
     <message>
-        <location line="-153"/>
-        <location line="+164"/>
+        <location line="-165"/>
+        <location line="+174"/>
         <source>DBC 解析状态：%1 %2</source>
         <translation>DBC decode status: %1 %2</translation>
     </message>
@@ -769,7 +769,7 @@ Message: %1</translation>
         <translation type="vanished">Disconnect</translation>
     </message>
     <message>
-        <location line="-997"/>
+        <location line="-1007"/>
         <source>通道 %1</source>
         <translation>Channel %1</translation>
     </message>
@@ -780,12 +780,12 @@ Message: %1</translation>
     </message>
     <message>
         <location line="+50"/>
-        <location line="+1118"/>
+        <location line="+1129"/>
         <source>仲裁域:</source>
         <translation>Arbitration:</translation>
     </message>
     <message>
-        <location line="-1082"/>
+        <location line="-1093"/>
         <source>保存 CAN 报文</source>
         <translation>Save CAN Messages</translation>
     </message>
@@ -794,7 +794,7 @@ Message: %1</translation>
         <translation type="vanished">Time,Direction,ID,Channel,Type,DLC,Data</translation>
     </message>
     <message>
-        <location line="+1034"/>
+        <location line="+1045"/>
         <source>Rx: %1  |  Tx: %2</source>
         <translation>Rx: %1  |  Tx: %2</translation>
     </message>
@@ -813,12 +813,12 @@ Message: %1</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+559"/>
+        <location line="+548"/>
         <source>信号 %1 使用扩展复用，当前版本不支持</source>
         <translation>Signal %1 uses extended multiplexing, which is unsupported in this version</translation>
     </message>
     <message>
-        <location line="-557"/>
+        <location line="-546"/>
         <source>信号 %1 作为复用选择器，但数据类型不受支持</source>
         <translation>Signal %1 is a multiplexor but its data type is unsupported</translation>
     </message>
@@ -843,7 +843,7 @@ Message: %1</translation>
         <translation>Signal %1 is outside physical range [%2, %3] (current value %4)</translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="+70"/>
         <source>未选择 DBC 文件</source>
         <translation>No DBC file selected</translation>
     </message>
@@ -1023,7 +1023,7 @@ Message: %1</translation>
 <context>
     <name>FrameSignalDialog</name>
     <message>
-        <location filename="ui/framesignaldialog.cpp" line="+23"/>
+        <location filename="ui/framesignaldialog.cpp" line="+24"/>
         <source>帧信号详情</source>
         <translation>Frame Signal Details</translation>
     </message>
@@ -1033,17 +1033,17 @@ Message: %1</translation>
         <translation>Frame Signal Details - %1</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>报文 %1 · ID %2 · %3 · DBC 状态 %4 %5 · 解出信号 %6 个</source>
         <translation>Message %1 · ID %2 · %3 · DBC status %4 %5 · %6 signals decoded</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>ID %1 · %2 · DBC 状态 %3 %4 · 未匹配到报文定义</source>
         <translation>ID %1 · %2 · DBC status %3 %4 · no matching message definition</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+26"/>
         <source>信号</source>
         <translation>Signal</translation>
     </message>
@@ -1078,14 +1078,14 @@ Message: %1</translation>
         <translation>Notes</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+22"/>
         <source>该帧没有成功解出的信号。
 DBC 状态：%1 %2</source>
         <translation>No signals were successfully decoded for this frame.
 DBC status: %1 %2</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+13"/>
         <source>CAN 帧原始信息</source>
         <translation>Raw CAN Frame Info</translation>
     </message>
@@ -1199,16 +1199,17 @@ DBC status: %1 %2</translation>
     <name>MainWindow</name>
     <message>
         <location filename="mainwindow.ui" line="+14"/>
+        <location filename="mainwindow.cpp" line="+260"/>
         <source>QCanAnalyzer</source>
         <translation>QCanAnalyzer</translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="+402"/>
+        <location filename="mainwindow.cpp" line="+253"/>
         <source>QCanAnalyzer %1 - CAN Bus Debug Tool</source>
         <translation>QCanAnalyzer %1 - CAN Bus Debug Tool</translation>
     </message>
     <message>
-        <location line="-268"/>
+        <location line="-369"/>
         <source>文件(&amp;F)</source>
         <translation>&amp;File</translation>
     </message>
@@ -1218,28 +1219,28 @@ DBC status: %1 %2</translation>
         <translation>&amp;New Session</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>会话管理器…</source>
         <translation>Session Manager…</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>打开工作区…</source>
         <translation>Open Workspace…</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+381"/>
+        <location line="+7"/>
+        <location line="+488"/>
         <source>保存工作区</source>
         <translation>Save Workspace</translation>
     </message>
     <message>
-        <location line="-375"/>
+        <location line="-482"/>
         <source>工作区另存为…</source>
         <translation>Save Workspace As…</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>关闭所有会话</source>
         <translation>Close All Sessions</translation>
     </message>
@@ -1284,12 +1285,51 @@ DBC status: %1 %2</translation>
         <translation>About QCanAnalyzer</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>&lt;h3&gt;QCanAnalyzer v%1&lt;/h3&gt;&lt;p&gt;CAN 总线调试分析工具&lt;/p&gt;&lt;p&gt;PCAN &amp;middot; gs_usb (candleLight) &amp;middot; ZCANFD &amp;middot; ZCAN &amp;middot; SocketCAN&lt;/p&gt;&lt;p&gt;CAN-FD 支持 &amp;middot; 多通道识别 &amp;middot; 帧间隔发送 &amp;middot; 多会话停靠&lt;/p&gt;&lt;p style=&apos;color:gray;&apos;&gt;AI 生成项目 — GitHub Copilot (DeepSeek V4.1 Flash)&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;QCanAnalyzer v%1&lt;/h3&gt;&lt;p&gt;CAN Bus Debug &amp;amp; Analysis Tool&lt;/p&gt;&lt;p&gt;PCAN &amp;middot; gs_usb (candleLight) &amp;middot; ZCANFD &amp;middot; ZCAN &amp;middot; SocketCAN&lt;/p&gt;&lt;p&gt;CAN-FD Support &amp;middot; Multi-Channel &amp;middot; Frame Interval Send &amp;middot; Multi-Session Docking&lt;/p&gt;&lt;p style=&apos;color:gray;&apos;&gt;AI Generated — GitHub Copilot (DeepSeek V4.1 Flash)&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;h3&gt;QCanAnalyzer v%1&lt;/h3&gt;&lt;p&gt;CAN Bus Debug &amp;amp; Analysis Tool&lt;/p&gt;&lt;p&gt;PCAN &amp;middot; gs_usb (candleLight) &amp;middot; ZCANFD &amp;middot; ZCAN &amp;middot; SocketCAN&lt;/p&gt;&lt;p&gt;CAN-FD Support &amp;middot; Multi-Channel &amp;middot; Frame Interval Send &amp;middot; Multi-Session Docking&lt;/p&gt;&lt;p style=&apos;color:gray;&apos;&gt;AI Generated — GitHub Copilot (DeepSeek V4.1 Flash)&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <location line="+40"/>
+        <source>CAN 总线调试分析工具</source>
+        <translation>CAN Bus Debug &amp; Analysis Tool</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>版本 %1</source>
+        <translation>Version %1</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>支持设备</source>
+        <translation>Supported adapters</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>PCAN · gs_usb (candleLight) · ZCANFD · ZCAN · SocketCAN</source>
+        <translation>PCAN · gs_usb (candleLight) · ZCANFD · ZCAN · SocketCAN</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>主要功能</source>
+        <translation>Key features</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>多会话管理 · CAN-FD · 实时 DBC 解析 · 历史回溯</source>
+        <translation>Multi-session management · CAN-FD · Live DBC decoding · History review</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>GitHub 项目：&lt;a href=&quot;%1&quot;&gt;github.com/greyskysoul/QCanAnalyzer&lt;/a&gt;</source>
+        <translation>GitHub project: &lt;a href=&quot;%1&quot;&gt;github.com/greyskysoul/QCanAnalyzer&lt;/a&gt;</translation>
     </message>
     <message>
         <location line="+9"/>
+        <source>欢迎提交 Issue 与 PR，一起改进 QCanAnalyzer。</source>
+        <translation>Issues and pull requests are welcome. Help make QCanAnalyzer better.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>语言(&amp;L)</source>
         <translation>&amp;Language</translation>
     </message>
@@ -1304,13 +1344,13 @@ DBC status: %1 %2</translation>
         <translation>English</translation>
     </message>
     <message>
-        <location line="+19"/>
-        <location line="+140"/>
+        <location line="+28"/>
+        <location line="+141"/>
         <source>就绪  —  按 Ctrl+N 新建 CAN 会话</source>
         <translation>Ready  —  Press Ctrl+N to create a CAN session</translation>
     </message>
     <message>
-        <location line="-88"/>
+        <location line="-89"/>
         <source>创建会话失败</source>
         <translation>Failed to create session</translation>
     </message>
@@ -1345,15 +1385,15 @@ Choose another file or retry from the DBC tab.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+130"/>
+        <location line="+131"/>
         <location line="+23"/>
-        <location line="+55"/>
-        <location line="+19"/>
+        <location line="+60"/>
+        <location line="+23"/>
         <source>未知错误</source>
         <translation>Unknown error</translation>
     </message>
     <message>
-        <location line="-217"/>
+        <location line="-227"/>
         <source>已创建会话 — 当前共 %1 个会话</source>
         <translation>Session created — %1 session(s) active</translation>
     </message>
@@ -1363,7 +1403,7 @@ Choose another file or retry from the DBC tab.</translation>
         <translation>All sessions closed</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+69"/>
         <source> - 工作区：%1</source>
         <translation> - Workspace: %1</translation>
     </message>
@@ -1455,31 +1495,37 @@ Choosing No keeps the original file and disables session history writes for this
         <translation>Session history writes are disabled (original file not modified)</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <location line="+11"/>
         <source>会话历史保存失败：%1</source>
         <translation>Failed to save session history: %1</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+104"/>
         <source>打开工作区</source>
         <translation>Open Workspace</translation>
     </message>
     <message>
-        <location line="-103"/>
-        <location line="+26"/>
+        <location line="+1"/>
+        <location line="+34"/>
         <source>QCanAnalyzer 工作区 (*.json);;所有文件 (*)</source>
         <translation>QCanAnalyzer Workspace (*.json);;All Files (*)</translation>
     </message>
     <message>
-        <location line="-12"/>
-        <location line="+19"/>
+        <location line="-25"/>
+        <location line="+17"/>
+        <location line="+24"/>
+        <source>没有活动会话，无法保存工作区</source>
+        <translation>No active sessions. Saving a workspace is unavailable.</translation>
+    </message>
+    <message>
+        <location line="-32"/>
+        <location line="+23"/>
         <source>保存工作区失败</source>
         <translation>Failed to Save Workspace</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+14"/>
         <source>持久化模块未初始化</source>
         <translation>Persistence module is not initialized</translation>
     </message>
@@ -1535,12 +1581,21 @@ The following compatible backups were found. Choose one to use (Cancel to not us
 The original file was not modified.</translation>
     </message>
     <message>
-        <location line="+12"/>
-        <source>打开工作区将关闭当前 %1 个会话，并恢复工作区中的 %2 个会话。是否继续？</source>
-        <translation>Opening the workspace will close the current %1 sessions and restore %2 sessions from the workspace. Continue?</translation>
+        <location line="+11"/>
+        <source>载入工作区</source>
+        <translation>Load Workspace</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+1"/>
+        <source>载入工作区会关闭当前全部 %1 个会话，并替换为工作区中的 %2 个会话。当前会话中尚未保存的数据可能丢失。确定继续吗？</source>
+        <translation>Loading this workspace will close all %1 current sessions and replace them with %2 workspace sessions. Unsaved data in current sessions may be lost. Continue?</translation>
+    </message>
+    <message>
+        <source>打开工作区将关闭当前 %1 个会话，并恢复工作区中的 %2 个会话。是否继续？</source>
+        <translation type="vanished">Opening the workspace will close the current %1 sessions and restore %2 sessions from the workspace. Continue?</translation>
+    </message>
+    <message>
+        <location line="+31"/>
         <source>工作区恢复提示</source>
         <translation>Workspace Restore Notes</translation>
     </message>
@@ -1686,7 +1741,7 @@ The original file was not modified.</translation>
     <message>
         <location filename="ui/persistencecontroller.cpp" line="+171"/>
         <source>无法恢复会话“%1”：%2</source>
-        <translation>Unable to restore session "%1": %2</translation>
+        <translation>Unable to restore session &quot;%1&quot;: %2</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1697,7 +1752,7 @@ The original file was not modified.</translation>
     <message>
         <location line="-2"/>
         <source>会话“%1”的 DBC 加载失败：%2</source>
-        <translation>DBC failed to load for session "%1": %2</translation>
+        <translation>DBC failed to load for session &quot;%1&quot;: %2</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -1720,7 +1775,7 @@ The original file was not modified.</translation>
 %2
 
 是否重新定位该文件？</source>
-        <translation>Unable to find the DBC file used by session "%1":
+        <translation>Unable to find the DBC file used by session &quot;%1&quot;:
 %2
 
 Relocate the file?</translation>
@@ -2057,7 +2112,7 @@ Close all ZCAN sessions to get the latest device list.</translation>
         <location line="+1"/>
         <source>确定要删除历史会话记录“%1”吗？
 仅删除历史记录，不会关闭当前已打开的会话。</source>
-        <translation>Delete the historical session record "%1"?
+        <translation>Delete the historical session record &quot;%1&quot;?
 This only deletes the history record and does not close any open session.</translation>
     </message>
     <message>
@@ -2108,18 +2163,48 @@ This only deletes the history record and does not close any open session.</trans
     </message>
     <message>
         <location line="+26"/>
-        <source>PCAN · gs_usb (candleLight) · SocketCAN  ｜  多通道识别  ｜  CAN-FD 数据  ｜  周期/帧数发送可打断</source>
-        <translation>PCAN · gs_usb (candleLight) · SocketCAN  |  Multi-Channel  |  CAN-FD Data  |  Periodic/Counted Send with Interrupt</translation>
+        <source>多会话 · CAN-FD · 实时 DBC 解析与历史回溯</source>
+        <translation>Multi-session · CAN-FD · Live DBC decoding and history review</translation>
     </message>
     <message>
         <location line="+28"/>
-        <source>＋ 新建 CAN 会话</source>
-        <translation>+ New CAN Session</translation>
+        <source>载入工作区</source>
+        <translation>Load Workspace</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>新建会话</source>
+        <translation>New Session</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>打开会话</source>
+        <translation>Open Session</translation>
     </message>
     <message>
         <location line="+7"/>
+        <source>快捷键：Ctrl+N 新建会话</source>
+        <translation>Shortcut: Ctrl+N to create a session</translation>
+    </message>
+    <message>
+        <source>欢迎提交 Issue 与 PR，一起改进 QCanAnalyzer</source>
+        <translation type="vanished">Issues and pull requests are welcome. Help make QCanAnalyzer better.</translation>
+    </message>
+    <message>
+        <source>&lt;a href=&quot;https://github.com/greyskysoul/QCanAnalyzer&quot;&gt;github.com/greyskysoul/QCanAnalyzer&lt;/a&gt;</source>
+        <translation type="vanished">&lt;a href=&quot;https://github.com/greyskysoul/QCanAnalyzer&quot;&gt;github.com/greyskysoul/QCanAnalyzer&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <source>PCAN · gs_usb (candleLight) · SocketCAN  ｜  多通道识别  ｜  CAN-FD 数据  ｜  周期/帧数发送可打断</source>
+        <translation type="vanished">PCAN · gs_usb (candleLight) · SocketCAN  |  Multi-Channel  |  CAN-FD Data  |  Periodic/Counted Send with Interrupt</translation>
+    </message>
+    <message>
+        <source>＋ 新建 CAN 会话</source>
+        <translation type="vanished">+ New CAN Session</translation>
+    </message>
+    <message>
         <source>提示: 按 Ctrl+N 快速新建会话</source>
-        <translation>Tip: Press Ctrl+N to quickly create a session</translation>
+        <translation type="vanished">Tip: Press Ctrl+N to quickly create a session</translation>
     </message>
 </context>
 <context>

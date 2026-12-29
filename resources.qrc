@@ -3,6 +3,14 @@
         <file>icon.png</file>
         <file>style.qss</file>
         <file>resources/checkmark.svg</file>
+        <file>resources/dbc_status/no_match.png</file>
+        <file>resources/dbc_status/ok.png</file>
+        <file>resources/dbc_status/partial.png</file>
+        <file>resources/dbc_status/invalid.png</file>
+        <file>resources/welcome/workspace.png</file>
+        <file>resources/welcome/new_session_menu.png</file>
+        <file>resources/welcome/open_session.png</file>
+        <file>resources/welcome/session_manager.png</file>
     </qresource>
     <qresource prefix="/translations">
         <file>QCanAnalyzer_zh_CN.qm</file>

@@ -18,7 +18,13 @@
 #include <QStatusBar>
 #include <QAction>
 #include <QActionGroup>
+#include <QIcon>
 #include <QMessageBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QLabel>
 #include <QVBoxLayout>
 #include <QStackedWidget>
 #include <QApplication>
@@ -117,6 +123,10 @@ void MainWindow::showWelcomePage()
 
     connect(m_welcomeWidget, &WelcomeWidget::newSessionRequested,
             this, &MainWindow::onNewSession);
+    connect(m_welcomeWidget, &WelcomeWidget::loadWorkspaceRequested,
+            this, &MainWindow::onOpenWorkspace);
+    connect(m_welcomeWidget, &WelcomeWidget::openSessionRequested,
+            this, &MainWindow::onOpenSessionManager);
 }
 
 void MainWindow::hideWelcomePage()
@@ -134,11 +144,13 @@ void MainWindow::setupMenuBar()
     QMenu *fileMenu = menuBar()->addMenu(tr("文件(&F)"));
 
     QAction *newSessionAct = new QAction(tr("新建会话(&N)"), this);
+    newSessionAct->setIcon(QIcon(QStringLiteral(":/resources/welcome/new_session_menu.png")));
     newSessionAct->setShortcut(QKeySequence("Ctrl+N"));
     connect(newSessionAct, &QAction::triggered, this, &MainWindow::onNewSession);
     fileMenu->addAction(newSessionAct);
 
     QAction *sessionManagerAct = new QAction(tr("会话管理器…"), this);
+    sessionManagerAct->setIcon(QIcon(QStringLiteral(":/resources/welcome/session_manager.png")));
     connect(sessionManagerAct, &QAction::triggered,
             this, &MainWindow::onOpenSessionManager);
     fileMenu->addAction(sessionManagerAct);
@@ -146,22 +158,24 @@ void MainWindow::setupMenuBar()
     fileMenu->addSeparator();
 
     QAction *openWorkspaceAct = new QAction(tr("打开工作区…"), this);
+    openWorkspaceAct->setIcon(QIcon(QStringLiteral(":/resources/welcome/workspace.png")));
     openWorkspaceAct->setShortcut(QKeySequence::Open);
     connect(openWorkspaceAct, &QAction::triggered,
             this, &MainWindow::onOpenWorkspace);
     fileMenu->addAction(openWorkspaceAct);
 
-    QAction *saveWorkspaceAct = new QAction(tr("保存工作区"), this);
-    saveWorkspaceAct->setShortcut(QKeySequence::Save);
-    connect(saveWorkspaceAct, &QAction::triggered,
+    m_saveWorkspaceAction = new QAction(tr("保存工作区"), this);
+    m_saveWorkspaceAction->setShortcut(QKeySequence::Save);
+    connect(m_saveWorkspaceAction, &QAction::triggered,
             this, &MainWindow::onSaveWorkspace);
-    fileMenu->addAction(saveWorkspaceAct);
+    fileMenu->addAction(m_saveWorkspaceAction);
 
-    QAction *saveWorkspaceAsAct = new QAction(tr("工作区另存为…"), this);
-    saveWorkspaceAsAct->setShortcut(QKeySequence::SaveAs);
-    connect(saveWorkspaceAsAct, &QAction::triggered,
+    m_saveWorkspaceAsAction = new QAction(tr("工作区另存为…"), this);
+    m_saveWorkspaceAsAction->setShortcut(QKeySequence::SaveAs);
+    connect(m_saveWorkspaceAsAction, &QAction::triggered,
             this, &MainWindow::onSaveWorkspaceAs);
-    fileMenu->addAction(saveWorkspaceAsAct);
+    fileMenu->addAction(m_saveWorkspaceAsAction);
+    updateWorkspaceSaveActions();
 
     fileMenu->addSeparator();
 
@@ -204,14 +218,101 @@ void MainWindow::setupMenuBar()
     QMenu *helpMenu = menuBar()->addMenu(tr("帮助(&H)"));
     QAction *aboutAct = new QAction(tr("关于(&A)"), this);
     connect(aboutAct, &QAction::triggered, this, [this]() {
-        QMessageBox about(this);
+        QDialog about(this);
         about.setWindowTitle(tr("关于 QCanAnalyzer"));
-        about.setIconPixmap(QPixmap(":/icon.png").scaled(64, 64, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-        about.setText(tr("<h3>QCanAnalyzer v%1</h3>"
-            "<p>CAN 总线调试分析工具</p>"
-            "<p>PCAN &middot; gs_usb (candleLight) &middot; ZCANFD &middot; ZCAN &middot; SocketCAN</p>"
-            "<p>CAN-FD 支持 &middot; 多通道识别 &middot; 帧间隔发送 &middot; 多会话停靠</p>"
-            "<p style='color:gray;'>AI 生成项目 — GitHub Copilot (DeepSeek V4.1 Flash)</p>").arg(APP_VERSION));
+        about.setFixedWidth(520);
+        about.setStyleSheet(QStringLiteral(
+            "QDialog { background:#f4f7fb; }"
+            "QFrame#aboutCard { background:#ffffff; border:1px solid #e8eaed; border-radius:12px; }"
+            "QLabel#aboutTitle { color:#202124; font-size:21px; font-weight:600; }"
+            "QLabel#aboutSubtitle { color:#5f6368; font-size:12px; }"
+            "QLabel#aboutVersion { color:#174ea6; background:#e8f0fe; border-radius:10px; padding:5px 9px; font-weight:600; }"
+            "QLabel#aboutSectionTitle { color:#5f6368; font-weight:600; }"
+            "QLabel#aboutBody { color:#3c4043; }"
+            "QLabel#aboutRepoLink { color:#1a73e8; background:#f8f9fa; border-radius:6px; padding:10px; }"
+            "QLabel#aboutRepoLink a { color:#1a73e8; text-decoration:none; }"
+            "QLabel#aboutRepoLink a:hover { text-decoration:underline; }"
+            "QLabel#aboutContribute { color:#5f6368; background:#f8f9fa; border-radius:6px; padding:10px; }"
+            "QPushButton { color:#ffffff; background:#1a73e8; border:none; border-radius:6px; padding:7px 18px; }"
+            "QPushButton:hover { background:#1765cc; }"));
+
+        auto *rootLayout = new QVBoxLayout(&about);
+        rootLayout->setContentsMargins(18, 18, 18, 14);
+        rootLayout->setSpacing(12);
+
+        auto *card = new QFrame(&about);
+        card->setObjectName(QStringLiteral("aboutCard"));
+        auto *cardLayout = new QVBoxLayout(card);
+        cardLayout->setContentsMargins(22, 20, 22, 20);
+        cardLayout->setSpacing(12);
+
+        auto *headerLayout = new QHBoxLayout;
+        headerLayout->setSpacing(14);
+        auto *iconLabel = new QLabel(card);
+        iconLabel->setFixedSize(56, 56);
+        iconLabel->setAlignment(Qt::AlignCenter);
+        iconLabel->setPixmap(QPixmap(QStringLiteral(":/icon.png"))
+                                 .scaled(52, 52, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        headerLayout->addWidget(iconLabel);
+
+        auto *identityLayout = new QVBoxLayout;
+        identityLayout->setSpacing(3);
+        auto *titleLabel = new QLabel(tr("QCanAnalyzer"), card);
+        titleLabel->setObjectName(QStringLiteral("aboutTitle"));
+        auto *subtitleLabel = new QLabel(tr("CAN 总线调试分析工具"), card);
+        subtitleLabel->setObjectName(QStringLiteral("aboutSubtitle"));
+        identityLayout->addWidget(titleLabel);
+        identityLayout->addWidget(subtitleLabel);
+        headerLayout->addLayout(identityLayout, 1);
+
+        auto *versionLabel = new QLabel(tr("版本 %1").arg(APP_VERSION), card);
+        versionLabel->setObjectName(QStringLiteral("aboutVersion"));
+        versionLabel->setAlignment(Qt::AlignCenter);
+        headerLayout->addWidget(versionLabel, 0, Qt::AlignTop);
+        cardLayout->addLayout(headerLayout);
+
+        auto *separator = new QFrame(card);
+        separator->setFrameShape(QFrame::HLine);
+        separator->setStyleSheet(QStringLiteral("color:#e8eaed;"));
+        cardLayout->addWidget(separator);
+
+        auto *devicesTitle = new QLabel(tr("支持设备"), card);
+        devicesTitle->setObjectName(QStringLiteral("aboutSectionTitle"));
+        auto *devicesLabel = new QLabel(
+            tr("PCAN · gs_usb (candleLight) · ZCANFD · ZCAN · SocketCAN"), card);
+        devicesLabel->setObjectName(QStringLiteral("aboutBody"));
+        devicesLabel->setWordWrap(true);
+        cardLayout->addWidget(devicesTitle);
+        cardLayout->addWidget(devicesLabel);
+
+        auto *featuresTitle = new QLabel(tr("主要功能"), card);
+        featuresTitle->setObjectName(QStringLiteral("aboutSectionTitle"));
+        auto *featuresLabel = new QLabel(
+            tr("多会话管理 · CAN-FD · 实时 DBC 解析 · 历史回溯"), card);
+        featuresLabel->setObjectName(QStringLiteral("aboutBody"));
+        featuresLabel->setWordWrap(true);
+        cardLayout->addWidget(featuresTitle);
+        cardLayout->addWidget(featuresLabel);
+
+        auto *repoLabel = new QLabel(
+            tr("GitHub 项目：<a href=\"%1\">github.com/greyskysoul/QCanAnalyzer</a>")
+                .arg(QStringLiteral("https://github.com/greyskysoul/QCanAnalyzer")), card);
+        repoLabel->setObjectName(QStringLiteral("aboutRepoLink"));
+        repoLabel->setTextFormat(Qt::RichText);
+        repoLabel->setOpenExternalLinks(true);
+        repoLabel->setTextInteractionFlags(Qt::TextBrowserInteraction);
+        cardLayout->addWidget(repoLabel);
+
+        auto *contributeLabel = new QLabel(
+            tr("欢迎提交 Issue 与 PR，一起改进 QCanAnalyzer。"), card);
+        contributeLabel->setObjectName(QStringLiteral("aboutContribute"));
+        contributeLabel->setWordWrap(true);
+        cardLayout->addWidget(contributeLabel);
+        rootLayout->addWidget(card);
+
+        auto *buttonBox = new QDialogButtonBox(QDialogButtonBox::Ok, &about);
+        connect(buttonBox, &QDialogButtonBox::accepted, &about, &QDialog::accept);
+        rootLayout->addWidget(buttonBox);
         about.exec();
     });
     helpMenu->addAction(aboutAct);
@@ -245,6 +346,15 @@ void MainWindow::setupMenuBar()
     connect(m_langGroup, &QActionGroup::triggered, this, [this](QAction *act) {
         switchLanguage(act->data().toString());
     });
+}
+
+void MainWindow::updateWorkspaceSaveActions()
+{
+    const bool enabled = m_canManager && m_canManager->hasSessions();
+    if (m_saveWorkspaceAction)
+        m_saveWorkspaceAction->setEnabled(enabled);
+    if (m_saveWorkspaceAsAction)
+        m_saveWorkspaceAsAction->setEnabled(enabled);
 }
 
 void MainWindow::setupStatusBar()
@@ -338,6 +448,7 @@ void MainWindow::onCloseAllSessions()
 
 void MainWindow::onAllSessionsClosed()
 {
+    updateWorkspaceSaveActions();
     showWelcomePage();
     statusBar()->showMessage(m_statusReadyMsg);
 }
@@ -484,6 +595,7 @@ void MainWindow::onSessionCreated(int sessionId)
     CanSessionWidget *widget = m_canManager->session(sessionId);
     if (!widget)
         return;
+    updateWorkspaceSaveActions();
     QString error;
     if (!m_sessionManager->addOrUpdateRecord(
             widget->viewConfig(), QDateTime::currentDateTime(), &error)
@@ -516,6 +628,10 @@ void MainWindow::onOpenWorkspace()
 
 void MainWindow::onSaveWorkspace()
 {
+    if (!m_canManager || !m_canManager->hasSessions()) {
+        statusBar()->showMessage(tr("没有活动会话，无法保存工作区"), 3000);
+        return;
+    }
     if (m_workspacePath.isEmpty()) {
         onSaveWorkspaceAs();
         return;
@@ -529,6 +645,10 @@ void MainWindow::onSaveWorkspace()
 
 void MainWindow::onSaveWorkspaceAs()
 {
+    if (!m_canManager || !m_canManager->hasSessions()) {
+        statusBar()->showMessage(tr("没有活动会话，无法保存工作区"), 3000);
+        return;
+    }
     const QString startDirectory = m_workspacePath.isEmpty()
         ? QDir::homePath() : QFileInfo(m_workspacePath).absolutePath();
     QString filePath = QFileDialog::getSaveFileName(
@@ -548,6 +668,11 @@ void MainWindow::onSaveWorkspaceAs()
 
 bool MainWindow::saveWorkspaceTo(const QString &filePath, QString *error)
 {
+    if (!m_canManager || !m_canManager->hasSessions()) {
+        if (error)
+            *error = tr("没有活动会话，无法保存工作区");
+        return false;
+    }
     if (!m_persistence) {
         if (error)
             *error = tr("持久化模块未初始化");
@@ -611,8 +736,9 @@ bool MainWindow::openWorkspaceFile(const QString &filePath)
 
     if (m_canManager->hasSessions()) {
         const auto reply = QMessageBox::question(
-            this, tr("打开工作区"),
-            tr("打开工作区将关闭当前 %1 个会话，并恢复工作区中的 %2 个会话。是否继续？")
+            this, tr("载入工作区"),
+            tr("载入工作区会关闭当前全部 %1 个会话，并替换为工作区中的 %2 个会话。"
+               "当前会话中尚未保存的数据可能丢失。确定继续吗？")
                 .arg(m_canManager->sessionCount())
                 .arg(configs.size()),
             QMessageBox::Yes | QMessageBox::No, QMessageBox::No);

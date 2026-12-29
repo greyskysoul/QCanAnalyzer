@@ -7,33 +7,33 @@
     <x>0</x>
     <y>0</y>
     <width>600</width>
-    <height>420</height>
+    <height>520</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
     <width>600</width>
-    <height>400</height>
+      <height>520</height>
    </size>
   </property>
   <property name="windowTitle">
    <string>WelcomeWidget</string>
   </property>
   <layout class="QVBoxLayout" name="mainLayout">
-   <property name="spacing">
-    <number>14</number>
+    <property name="spacing">
+     <number>12</number>
    </property>
-   <property name="leftMargin">
-    <number>40</number>
+    <property name="leftMargin">
+     <number>28</number>
    </property>
-   <property name="topMargin">
-    <number>40</number>
+    <property name="topMargin">
+     <number>24</number>
    </property>
-   <property name="rightMargin">
-    <number>40</number>
+    <property name="rightMargin">
+     <number>28</number>
    </property>
-   <property name="bottomMargin">
-    <number>40</number>
+    <property name="bottomMargin">
+     <number>24</number>
    </property>
    <item>
     <spacer name="topSpacer">
@@ -43,7 +43,7 @@
      <property name="sizeHint" stdset="0">
       <size>
        <width>20</width>
-       <height>30</height>
+        <height>18</height>
       </size>
      </property>
     </spacer>
@@ -97,7 +97,7 @@
    <item>
     <widget class="QLabel" name="descLabel">
      <property name="text">
-      <string>PCAN · gs_usb (candleLight) · SocketCAN  ｜  多通道识别  ｜  CAN-FD 数据  ｜  周期/帧数发送可打断</string>
+       <string>多会话 · CAN-FD · 实时 DBC 解析与历史回溯</string>
      </property>
      <property name="alignment">
       <set>Qt::AlignCenter</set>
@@ -107,40 +107,84 @@
      </property>
     </widget>
    </item>
-   <item alignment="Qt::AlignCenter">
-    <widget class="QPushButton" name="newSessionBtn">
-     <property name="minimumSize">
-      <size>
-       <width>200</width>
-       <height>42</height>
-      </size>
-     </property>
-     <property name="maximumSize">
-      <size>
-       <width>200</width>
-       <height>42</height>
+    <item alignment="Qt::AlignCenter">
+     <widget class="QPushButton" name="loadWorkspaceBtn">
+      <property name="minimumSize">
+       <size>
+        <width>280</width>
+        <height>46</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>340</width>
+        <height>48</height>
+       </size>
+      </property>
+      <property name="cursor">
+       <cursorShape>PointingHandCursor</cursorShape>
+      </property>
+      <property name="text">
+       <string>载入工作区</string>
+      </property>
+     </widget>
+    </item>
+    <item alignment="Qt::AlignCenter">
+     <widget class="QPushButton" name="newSessionBtn">
+      <property name="minimumSize">
+       <size>
+        <width>280</width>
+        <height>46</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>340</width>
+        <height>48</height>
       </size>
      </property>
      <property name="cursor">
       <cursorShape>PointingHandCursor</cursorShape>
-     </property>
+      </property>
+      <property name="text">
+       <string>新建会话</string>
+      </property>
+     </widget>
+    </item>
+    <item alignment="Qt::AlignCenter">
+     <widget class="QPushButton" name="openSessionBtn">
+      <property name="minimumSize">
+       <size>
+        <width>280</width>
+        <height>46</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>340</width>
+        <height>48</height>
+       </size>
+      </property>
+      <property name="cursor">
+       <cursorShape>PointingHandCursor</cursorShape>
+      </property>
+      <property name="text">
+       <string>打开会话</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QLabel" name="shortcutLabel">
      <property name="text">
-      <string>＋ 新建 CAN 会话</string>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="QLabel" name="shortcutLabel">
-     <property name="text">
-      <string>提示: 按 Ctrl+N 快速新建会话</string>
+       <string>快捷键：Ctrl+N 新建会话</string>
      </property>
      <property name="alignment">
       <set>Qt::AlignCenter</set>
      </property>
-    </widget>
-   </item>
-   <item>
-    <spacer name="bottomSpacer">
+     </widget>
+    </item>
+    <item>
+     <spacer name="bottomSpacer">
      <property name="orientation">
       <enum>Qt::Vertical</enum>
      </property>

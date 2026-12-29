@@ -5,42 +5,42 @@
 /* ── QCheckBox ────────────────────────────────────────────────── */
 QCheckBox {
     spacing: 8px;
-    color: #222;
+    color: #3c4043;
 }
 
 QCheckBox::indicator {
     width: 16px;
     height: 16px;
-    border: 2px solid #999;
+    border: 2px solid #9aa0a6;
     border-radius: 3px;
-    background-color: #fafafa;
+    background-color: #ffffff;
 }
 
 QCheckBox::indicator:hover {
-    border-color: #666;
-    background-color: #f0f0f0;
+    border-color: #5f6368;
+    background-color: #f8f9fa;
 }
 
 QCheckBox::indicator:pressed {
-    border-color: #444;
-    background-color: #e8e8e8;
+    border-color: #3c4043;
+    background-color: #f1f3f4;
 }
 
 QCheckBox::indicator:checked {
-    border-color: #2979ff;
-    background-color: #2979ff;
+    border-color: #1a73e8;
+    background-color: #1a73e8;
     image: url(:/resources/checkmark.svg);
 }
 
 QCheckBox::indicator:checked:hover {
-    border-color: #448aff;
-    background-color: #448aff;
+    border-color: #4285f4;
+    background-color: #4285f4;
     image: url(:/resources/checkmark.svg);
 }
 
 QCheckBox::indicator:checked:pressed {
-    border-color: #2962ff;
-    background-color: #2962ff;
+    border-color: #1765cc;
+    background-color: #1765cc;
     image: url(:/resources/checkmark.svg);
 }
 
@@ -53,4 +53,101 @@ QCheckBox::indicator:checked:disabled {
     border-color: #b0bec5;
     background-color: #b0bec5;
     image: url(:/resources/checkmark.svg);
+}
+
+/* Material-inspired baseline for the rest of the application */
+QPushButton {
+    border-radius: 6px;
+    padding: 5px 12px;
+}
+
+QPushButton:disabled {
+    color: #9aa0a6;
+}
+
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit, QTimeEdit {
+    color: #202124;
+    background: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    padding: 4px 8px;
+    selection-background-color: #1a73e8;
+}
+
+QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDoubleSpinBox:hover,
+QDateEdit:hover, QTimeEdit:hover {
+    border-color: #9aa0a6;
+}
+
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus,
+QDateEdit:focus, QTimeEdit:focus {
+    border: 1px solid #1a73e8;
+}
+
+QTableWidget, QTreeWidget, QListWidget, QTextEdit, QPlainTextEdit {
+    color: #202124;
+    background: #ffffff;
+    alternate-background-color: #f8f9fa;
+    gridline-color: #e8eaed;
+    selection-background-color: #d2e3fc;
+    selection-color: #202124;
+    border: 1px solid #dadce0;
+}
+
+QHeaderView::section {
+    color: #5f6368;
+    background: #f8f9fa;
+    border: none;
+    border-bottom: 1px solid #dadce0;
+    padding: 6px 8px;
+    font-weight: 600;
+}
+
+QTabWidget::pane {
+    background: #ffffff;
+    border: 1px solid #dadce0;
+}
+
+QTabBar::tab {
+    color: #5f6368;
+    background: #f1f3f4;
+    border: 1px solid #dadce0;
+    padding: 7px 14px;
+}
+
+QTabBar::tab:selected {
+    color: #1a73e8;
+    background: #ffffff;
+}
+
+QMenu {
+    color: #202124;
+    background: #ffffff;
+    border: 1px solid #dadce0;
+    padding: 5px 4px;
+}
+
+QMenu::item {
+    padding: 7px 30px 7px 20px;
+    margin: 1px 4px;
+    border-radius: 4px;
+}
+
+QMenu::item:selected {
+    color: #174ea6;
+    background: #e8f0fe;
+}
+
+QToolTip {
+    color: #ffffff;
+    background: #3c4043;
+    border: none;
+    border-radius: 4px;
+    padding: 5px 8px;
+}
+
+QStatusBar {
+    color: #5f6368;
+    background: #f8f9fa;
+    border-top: 1px solid #dadce0;
 }

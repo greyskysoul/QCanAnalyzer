@@ -1,4 +1,5 @@
 #include "framesignaldialog.h"
+#include "dbcstatusicons.h"
 
 #include <QColor>
 #include <QFont>
@@ -45,18 +46,25 @@ void FrameSignalDialog::buildUi()
     m_summaryLabel = new QLabel(this);
     m_summaryLabel->setObjectName(QStringLiteral("frameSummaryLabel"));
     m_summaryLabel->setWordWrap(true);
+    m_summaryLabel->setTextFormat(Qt::RichText);
     m_summaryLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    const QString statusIcon = QStringLiteral(
+        "<img src=\"%1\" width=\"18\" height=\"18\"/>")
+        .arg(dbcStatusIconResourcePath(m_decode.status));
     if (!m_decode.messageName.isEmpty()) {
         m_summaryLabel->setText(
             tr("报文 %1 · ID %2 · %3 · DBC 状态 %4 %5 · 解出信号 %6 个")
-                .arg(m_decode.messageName, m_frame.idString(), frameFormatText(),
-                     dbcDecodeStatusSymbol(m_decode.status), statusTitle())
+                .arg(m_decode.messageName.toHtmlEscaped(),
+                     m_frame.idString().toHtmlEscaped(),
+                     frameFormatText().toHtmlEscaped(), statusIcon,
+                     statusTitle().toHtmlEscaped())
                 .arg(m_decode.signalValues.size()));
     } else {
         m_summaryLabel->setText(
             tr("ID %1 · %2 · DBC 状态 %3 %4 · 未匹配到报文定义")
-                .arg(m_frame.idString(), frameFormatText(),
-                     dbcDecodeStatusSymbol(m_decode.status), statusTitle()));
+                .arg(m_frame.idString().toHtmlEscaped(),
+                     frameFormatText().toHtmlEscaped(), statusIcon,
+                     statusTitle().toHtmlEscaped()));
     }
     layout->addWidget(m_summaryLabel);
 
@@ -99,10 +107,13 @@ void FrameSignalDialog::buildUi()
     m_emptyLabel->setObjectName(QStringLiteral("frameSignalEmptyLabel"));
     m_emptyLabel->setAlignment(Qt::AlignCenter);
     m_emptyLabel->setWordWrap(true);
+    m_emptyLabel->setTextFormat(Qt::RichText);
     m_emptyLabel->setStyleSheet(QStringLiteral("color:#607d8b;"));
-    m_emptyLabel->setText(
+    QString emptyText =
         tr("该帧没有成功解出的信号。\nDBC 状态：%1 %2")
-            .arg(dbcDecodeStatusSymbol(m_decode.status), statusTitle()));
+            .arg(statusIcon, statusTitle().toHtmlEscaped());
+    emptyText.replace(QLatin1Char('\n'), QStringLiteral("<br/>"));
+    m_emptyLabel->setText(emptyText);
     layout->addWidget(m_emptyLabel, 1);
 
     m_rawInfoToggle = new QToolButton(this);

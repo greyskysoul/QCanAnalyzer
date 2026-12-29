@@ -11,6 +11,7 @@ namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
 
 class QStackedWidget;
+class QAction;
 class QActionGroup;
 namespace ads { class CDockManager; }
 class CanManager;
@@ -40,6 +41,7 @@ private slots:
 
 private:
     void setupMenuBar();
+    void updateWorkspaceSaveActions();
     void setupStatusBar();
     void showWelcomePage();
     void hideWelcomePage();
@@ -59,6 +61,8 @@ private:
     SessionManager *m_sessionManager = nullptr;
     PersistenceController *m_persistence = nullptr;
     QString m_workspacePath;
+    QAction *m_saveWorkspaceAction = nullptr;
+    QAction *m_saveWorkspaceAsAction = nullptr;
 
     QString      m_currentLang;
     QTranslator *m_appTranslator = nullptr;

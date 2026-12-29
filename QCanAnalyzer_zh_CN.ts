@@ -105,7 +105,7 @@
     </message>
     <message>
         <location line="+7"/>
-        <location filename="ui/cansessionwidget.cpp" line="+1857"/>
+        <location filename="ui/cansessionwidget.cpp" line="+1911"/>
         <source>波特率:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -126,7 +126,7 @@
     </message>
     <message>
         <location line="+13"/>
-        <location filename="ui/cansessionwidget.cpp" line="-1302"/>
+        <location filename="ui/cansessionwidget.cpp" line="-1313"/>
         <source>未连接</source>
         <translation type="unfinished"></translation>
     </message>
@@ -290,8 +290,8 @@
     </message>
     <message>
         <location line="+3"/>
-        <location filename="ui/cansessionwidget.cpp" line="-364"/>
-        <location line="+535"/>
+        <location filename="ui/cansessionwidget.cpp" line="-377"/>
+        <location line="+548"/>
         <source> ms</source>
         <translation type="unfinished"></translation>
     </message>
@@ -333,7 +333,7 @@
     </message>
     <message>
         <location line="+9"/>
-        <location filename="ui/cansessionwidget.cpp" line="+220"/>
+        <location filename="ui/cansessionwidget.cpp" line="+222"/>
         <source>未加载 DBC</source>
         <translation type="unfinished"></translation>
     </message>
@@ -409,47 +409,47 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="ui/cansessionwidget.cpp" line="-500"/>
+        <location filename="ui/cansessionwidget.cpp" line="-502"/>
         <source>⚠ %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-353"/>
-        <location line="+565"/>
+        <location line="-366"/>
+        <location line="+578"/>
         <source>标准数据帧</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-564"/>
-        <location line="+565"/>
+        <location line="-577"/>
+        <location line="+578"/>
         <source>扩展数据帧</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-564"/>
-        <location line="+565"/>
+        <location line="-577"/>
+        <location line="+578"/>
         <source>远程帧</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-532"/>
-        <location line="+535"/>
+        <location line="-545"/>
+        <location line="+548"/>
         <source>最快</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-425"/>
-        <location line="+431"/>
+        <location line="-435"/>
+        <location line="+441"/>
         <source>SocketCAN (请用 ip link 命令设置波特率)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-354"/>
+        <location line="-364"/>
         <source>没有可重新加载的 DBC 文件</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+108"/>
+        <location line="+118"/>
         <location line="+91"/>
         <source>CH%1</source>
         <translation type="unfinished"></translation>
@@ -477,17 +477,17 @@
     </message>
     <message>
         <location line="+50"/>
-        <location line="+1118"/>
+        <location line="+1129"/>
         <source>仲裁域:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1082"/>
+        <location line="-1093"/>
         <source>保存 CAN 报文</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+54"/>
         <source>选择 DBC 文件</source>
         <translation type="unfinished"></translation>
     </message>
@@ -661,44 +661,44 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+79"/>
-        <location line="+165"/>
+        <location line="+81"/>
+        <location line="+174"/>
         <source>无匹配的 DBC 报文定义</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-164"/>
-        <location line="+165"/>
+        <location line="-173"/>
+        <location line="+174"/>
         <source>DBC 结构解码成功</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-164"/>
-        <location line="+165"/>
+        <location line="-173"/>
+        <location line="+174"/>
         <source>DBC 部分解析或存在警告</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-164"/>
-        <location line="+165"/>
+        <location line="-173"/>
+        <location line="+174"/>
         <source>DBC 结构解码失败</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-159"/>
-        <location line="+165"/>
+        <location line="-169"/>
+        <location line="+174"/>
         <source>
 报文：%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-153"/>
-        <location line="+164"/>
+        <location line="-165"/>
+        <location line="+174"/>
         <source>DBC 解析状态：%1 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+234"/>
+        <location line="+235"/>
         <source>Rx: %1  |  Tx: %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -717,12 +717,12 @@
     </message>
     <message>
         <location line="+3"/>
-        <location line="+559"/>
+        <location line="+548"/>
         <source>信号 %1 使用扩展复用，当前版本不支持</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-557"/>
+        <location line="-546"/>
         <source>信号 %1 作为复用选择器，但数据类型不受支持</source>
         <translation type="unfinished"></translation>
     </message>
@@ -747,7 +747,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="+70"/>
         <source>未选择 DBC 文件</source>
         <translation type="unfinished"></translation>
     </message>
@@ -927,7 +927,7 @@
 <context>
     <name>FrameSignalDialog</name>
     <message>
-        <location filename="ui/framesignaldialog.cpp" line="+23"/>
+        <location filename="ui/framesignaldialog.cpp" line="+24"/>
         <source>帧信号详情</source>
         <translation type="unfinished"></translation>
     </message>
@@ -937,17 +937,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>报文 %1 · ID %2 · %3 · DBC 状态 %4 %5 · 解出信号 %6 个</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>ID %1 · %2 · DBC 状态 %3 %4 · 未匹配到报文定义</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+26"/>
         <source>信号</source>
         <translation type="unfinished"></translation>
     </message>
@@ -982,13 +982,13 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+22"/>
         <source>该帧没有成功解出的信号。
 DBC 状态：%1 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+13"/>
         <source>CAN 帧原始信息</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1101,12 +1101,12 @@ DBC 状态：%1 %2</source>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="mainwindow.cpp" line="+402"/>
+        <location filename="mainwindow.cpp" line="+513"/>
         <source>QCanAnalyzer %1 - CAN Bus Debug Tool</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-268"/>
+        <location line="-369"/>
         <source>文件(&amp;F)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1116,28 +1116,28 @@ DBC 状态：%1 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>会话管理器…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>打开工作区…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+381"/>
+        <location line="+7"/>
+        <location line="+488"/>
         <source>保存工作区</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-375"/>
+        <location line="-482"/>
         <source>工作区另存为…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>关闭所有会话</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1182,12 +1182,47 @@ DBC 状态：%1 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>&lt;h3&gt;QCanAnalyzer v%1&lt;/h3&gt;&lt;p&gt;CAN 总线调试分析工具&lt;/p&gt;&lt;p&gt;PCAN &amp;middot; gs_usb (candleLight) &amp;middot; ZCANFD &amp;middot; ZCAN &amp;middot; SocketCAN&lt;/p&gt;&lt;p&gt;CAN-FD 支持 &amp;middot; 多通道识别 &amp;middot; 帧间隔发送 &amp;middot; 多会话停靠&lt;/p&gt;&lt;p style=&apos;color:gray;&apos;&gt;AI 生成项目 — GitHub Copilot (DeepSeek V4.1 Flash)&lt;/p&gt;</source>
+        <location line="+40"/>
+        <source>CAN 总线调试分析工具</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>版本 %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>支持设备</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>PCAN · gs_usb (candleLight) · ZCANFD · ZCAN · SocketCAN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>主要功能</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>多会话管理 · CAN-FD · 实时 DBC 解析 · 历史回溯</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>GitHub 项目：&lt;a href=&quot;%1&quot;&gt;github.com/greyskysoul/QCanAnalyzer&lt;/a&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+9"/>
+        <source>欢迎提交 Issue 与 PR，一起改进 QCanAnalyzer。</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>语言(&amp;L)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1202,13 +1237,13 @@ DBC 状态：%1 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+19"/>
-        <location line="+140"/>
+        <location line="+28"/>
+        <location line="+141"/>
         <source>就绪  —  按 Ctrl+N 新建 CAN 会话</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-88"/>
+        <location line="-89"/>
         <source>创建会话失败</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1238,15 +1273,15 @@ DBC 状态：%1 %2</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+130"/>
+        <location line="+131"/>
         <location line="+23"/>
-        <location line="+55"/>
-        <location line="+19"/>
+        <location line="+60"/>
+        <location line="+23"/>
         <source>未知错误</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-217"/>
+        <location line="-227"/>
         <source>已创建会话 — 当前共 %1 个会话</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1256,7 +1291,7 @@ DBC 状态：%1 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+69"/>
         <source> - 工作区：%1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1332,31 +1367,37 @@ DBC 状态：%1 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <location line="+11"/>
         <source>会话历史保存失败：%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+104"/>
         <source>打开工作区</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-103"/>
-        <location line="+26"/>
+        <location line="+1"/>
+        <location line="+34"/>
         <source>QCanAnalyzer 工作区 (*.json);;所有文件 (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-12"/>
-        <location line="+19"/>
+        <location line="-25"/>
+        <location line="+17"/>
+        <location line="+24"/>
+        <source>没有活动会话，无法保存工作区</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-32"/>
+        <location line="+23"/>
         <source>保存工作区失败</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+14"/>
         <source>持久化模块未初始化</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1402,12 +1443,17 @@ DBC 状态：%1 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+12"/>
-        <source>打开工作区将关闭当前 %1 个会话，并恢复工作区中的 %2 个会话。是否继续？</source>
+        <location line="+11"/>
+        <source>载入工作区</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+1"/>
+        <source>载入工作区会关闭当前全部 %1 个会话，并替换为工作区中的 %2 个会话。当前会话中尚未保存的数据可能丢失。确定继续吗？</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+31"/>
         <source>工作区恢复提示</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1428,6 +1474,7 @@ DBC 状态：%1 %2</source>
     </message>
     <message>
         <location filename="mainwindow.ui" line="+14"/>
+        <location filename="mainwindow.cpp" line="-569"/>
         <source>QCanAnalyzer</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1974,17 +2021,27 @@ DBC 状态：%1 %2</source>
     </message>
     <message>
         <location line="+26"/>
-        <source>PCAN · gs_usb (candleLight) · SocketCAN  ｜  多通道识别  ｜  CAN-FD 数据  ｜  周期/帧数发送可打断</source>
+        <source>多会话 · CAN-FD · 实时 DBC 解析与历史回溯</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+28"/>
-        <source>＋ 新建 CAN 会话</source>
+        <source>载入工作区</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>新建会话</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>打开会话</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+7"/>
-        <source>提示: 按 Ctrl+N 快速新建会话</source>
+        <source>快捷键：Ctrl+N 新建会话</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

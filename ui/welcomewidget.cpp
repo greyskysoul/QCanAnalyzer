@@ -1,12 +1,13 @@
 #include "welcomewidget.h"
 #include "ui_welcomewidget.h"
 #include <QPainter>
-#include <QLinearGradient>
-#include <QFont>
 #include <QApplication>
 #include <QScreen>
 #include <QPixmap>
 #include <QEvent>
+#include <QIcon>
+#include <QPushButton>
+#include <QSize>
 
 WelcomeWidget::WelcomeWidget(QWidget *parent)
     : QWidget(parent)
@@ -17,60 +18,68 @@ WelcomeWidget::WelcomeWidget(QWidget *parent)
 
     qreal devicePixel = QApplication::primaryScreen()->devicePixelRatio();
 
-    int iconSize = qMax(48, qRound(64 * devicePixel / 2));
+    const int iconSize = qMax(48, qRound(64 * devicePixel / 2));
     QPixmap icon(":/icon.png");
     ui->iconLabel->setPixmap(icon.scaled(iconSize, iconSize, Qt::KeepAspectRatio, Qt::SmoothTransformation));
     ui->iconLabel->setStyleSheet("background: transparent;");
 
-    int titleSize = qMax(22, qRound(32 * devicePixel / 2));
+    const int titleSize = qMax(22, qRound(32 * devicePixel / 2));
     ui->titleLabel->setStyleSheet(
-        QString("font-size: %1px; font-weight: bold; color: #2c3e50; background: transparent;")
+        QString("font-size: %1px; font-weight: 600; color: #202124; background: transparent;")
             .arg(titleSize));
 
-    int subSize = qMax(12, qRound(15 * devicePixel / 2));
+    const int subSize = qMax(12, qRound(15 * devicePixel / 2));
     ui->subtitleLabel->setStyleSheet(
-        QString("font-size: %1px; color: #7f8c8d; background: transparent; margin-bottom: 10px;")
+        QString("font-size: %1px; color: #5f6368; background: transparent; margin-bottom: 8px;")
             .arg(subSize));
 
-    int lineWidth = qMax(120, qRound(200 * devicePixel / 2));
+    const int lineWidth = qMax(120, qRound(180 * devicePixel / 2));
     ui->dividerLine->setFixedWidth(lineWidth);
-    ui->dividerLine->setStyleSheet("background-color: #3498db; border-radius: 1px;");
+    ui->dividerLine->setStyleSheet("background-color: #1a73e8; border-radius: 1px;");
 
-    int descSize = qMax(11, qRound(13 * devicePixel / 2));
+    const int descSize = qMax(11, qRound(13 * devicePixel / 2));
     ui->descLabel->setStyleSheet(
-        QString("font-size: %1px; color: #95a5a6; background: transparent; "
-                "padding: 10px 40px;").arg(descSize));
+        QString("font-size: %1px; color: #5f6368; background: transparent; "
+                "padding: 8px 24px;").arg(descSize));
 
-    int btnFont = qMax(13, qRound(15 * devicePixel / 2));
-    int btnW = qMax(180, qRound(240 * devicePixel / 2));
-    int btnH = qMax(38, qRound(48 * devicePixel / 2));
-    ui->newSessionBtn->setMinimumSize(btnW, btnH);
-    ui->newSessionBtn->setCursor(Qt::PointingHandCursor);
-    ui->newSessionBtn->setStyleSheet(
-        QString(
-            "QPushButton {"
-            "  background: qlineargradient(x1:0, y1:0, x2:1, y2:0,"
-            "    stop:0 #3498db, stop:1 #2980b9);"
-            "  color: white;"
-            "  font-size: %1px;"
-            "  font-weight: bold;"
-            "  border: none;"
-            "  border-radius: %2px;"
-            "  padding: 0px 24px;"
-            "}"
-            "QPushButton:hover {"
-            "  background: qlineargradient(x1:0, y1:0, x2:1, y2:0,"
-            "    stop:0 #2980b9, stop:1 #1a5276);"
-            "}"
-            "QPushButton:pressed {"
-            "  background: #1a5276;"
-            "}"
-        ).arg(btnFont).arg(btnH / 2));
+    const int buttonWidth = qMax(280, qRound(320 * devicePixel / 2));
+    const int buttonHeight = qMax(46, qRound(48 * devicePixel / 2));
+    const QSize buttonSize(buttonWidth, buttonHeight);
+    const QSize buttonIconSize(qMax(20, qRound(22 * devicePixel / 2)),
+                               qMax(20, qRound(22 * devicePixel / 2)));
+
+    const QString secondaryButtonStyle = QStringLiteral(
+        "QPushButton { background:#ffffff; color:#3c4043; border:1px solid #dadce0;"
+        " border-radius:8px; padding:0 18px; text-align:left; font-size:14px; font-weight:500; }"
+        "QPushButton:hover { background:#f8faff; border-color:#1a73e8; }"
+        "QPushButton:pressed { background:#e8f0fe; }"
+        "QPushButton:focus { border:2px solid #1a73e8; }");
+
+    const auto setupButton = [&](QPushButton *button, const QString &iconPath,
+                                 const QString &style) {
+        button->setFixedSize(buttonSize);
+        button->setIcon(QIcon(iconPath));
+        button->setIconSize(buttonIconSize);
+        button->setCursor(Qt::PointingHandCursor);
+        button->setStyleSheet(style);
+    };
+
+    setupButton(ui->loadWorkspaceBtn, QStringLiteral(":/resources/welcome/workspace.png"),
+                secondaryButtonStyle);
+    setupButton(ui->newSessionBtn, QStringLiteral(":/resources/welcome/new_session_menu.png"),
+                secondaryButtonStyle);
+    setupButton(ui->openSessionBtn, QStringLiteral(":/resources/welcome/open_session.png"),
+                secondaryButtonStyle);
+
+    connect(ui->loadWorkspaceBtn, &QPushButton::clicked,
+            this, &WelcomeWidget::loadWorkspaceRequested);
     connect(ui->newSessionBtn, &QPushButton::clicked, this, &WelcomeWidget::newSessionRequested);
+    connect(ui->openSessionBtn, &QPushButton::clicked,
+            this, &WelcomeWidget::openSessionRequested);
 
-    int hintSize = qMax(10, qRound(12 * devicePixel / 2));
+    const int hintSize = qMax(10, qRound(12 * devicePixel / 2));
     ui->shortcutLabel->setStyleSheet(
-        QString("font-size: %1px; color: #bdc3c7; background: transparent;")
+        QString("font-size: %1px; color: #80868b; background: transparent;")
             .arg(hintSize));
 }
 
@@ -91,17 +100,18 @@ void WelcomeWidget::paintEvent(QPaintEvent *)
 {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
+    painter.fillRect(rect(), QColor("#f4f7fb"));
 
-    painter.fillRect(rect(), QColor("#f8f9fa"));
+    const qreal cardWidth = qMin(qreal(580.0), qreal(width() - 48));
+    const qreal cardHeight = qMin(qreal(620.0), qreal(height() - 48));
+    const QRectF cardRect((width() - cardWidth) / 2.0,
+                          (height() - cardHeight) / 2.0,
+                          cardWidth, cardHeight);
 
-    QLinearGradient grad(0, 0, width(), 0);
-    grad.setColorAt(0.0, QColor("#3498db"));
-    grad.setColorAt(0.5, QColor("#2980b9"));
-    grad.setColorAt(1.0, QColor("#3498db"));
-    painter.fillRect(QRect(0, 0, width(), 4), grad);
-
-    QLinearGradient bottomGrad(0, height() - 60, 0, height());
-    bottomGrad.setColorAt(0.0, QColor("#f8f9fa"));
-    bottomGrad.setColorAt(1.0, QColor("#ecf0f1"));
-    painter.fillRect(QRect(0, height() - 60, width(), 60), bottomGrad);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(QColor(60, 64, 67, 18));
+    painter.drawRoundedRect(cardRect.translated(0, 4), 16, 16);
+    painter.setBrush(QColor("#ffffff"));
+    painter.setPen(QColor("#e8eaed"));
+    painter.drawRoundedRect(cardRect, 16, 16);
 }
