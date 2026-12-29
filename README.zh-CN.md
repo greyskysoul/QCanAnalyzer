@@ -103,6 +103,14 @@ sudo ip link set up vcan0
 
 ![数据发送](pic/data_send.png)
 
+![DBC 实时信号监视](pic/dbc_monitor.png)
+
+![帧信号详情](pic/frame_signal_detail.png)
+
+![会话管理器](pic/session_manager.png)
+
+*截图使用仅调试构建包含的 MockCAN 虚拟适配器与演示数据。*
+
 ## 快速开始
 
 1. 从 [下载](#下载) 或 [Releases](https://github.com/greyskysoul/QCanAnalyzer/releases/latest) 获取对应平台的包并解压

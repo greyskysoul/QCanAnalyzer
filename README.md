@@ -95,13 +95,21 @@ sudo ip link set up vcan0
 
 | Welcome page | New session |
 | ------ | -------- |
-| ![Welcome](pic/welcome.png) | ![New session](pic/session_config.png) |
+| ![Welcome](pic/welcome_en.png) | ![New session](pic/session_config_en.png) |
 
 | CAN session | CAN-FD session |
 | ------------------ | ----------- |
-| ![CAN session](pic/session.png) | ![CAN-FD session](pic/session_fd.png) |
+| ![CAN session](pic/session_en.png) | ![CAN-FD session](pic/session_fd_en.png) |
 
-![Data send](pic/data_send.png)
+![Data send](pic/data_send_en.png)
+
+![DBC signal monitoring](pic/dbc_monitor_en.png)
+
+![Frame signal details](pic/frame_signal_detail_en.png)
+
+![Session manager](pic/session_manager_en.png)
+
+*Screenshots were captured with the debug-only MockCAN virtual adapter and demo data.*
 
 ## Quick Start
 
